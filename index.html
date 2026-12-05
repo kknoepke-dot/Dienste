@@ -41,6 +41,16 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 
 <style>
 .view{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding:calc(var(--sa) + 10px) 0 calc(var(--sb) + 28px)}
+.tab{padding-bottom:calc(var(--sb) + 96px)}
+.tab[hidden]{display:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:1;display:flex;justify-content:center;gap:4px;padding:8px 10px calc(var(--sb) + 8px);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabs button{flex:1;max-width:200px;border:0;background:transparent;min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mute)}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--acc);background:var(--bg2)}
+.splash{position:fixed;inset:0;z-index:20;background:#000 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(var(--sb) + 34px);cursor:pointer;transition:transform .55s cubic-bezier(.6,0,.3,1),opacity .55s}
+.splash span{background:rgba(0,0,0,.55);color:#ffd23f;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;padding:10px 22px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{50%{opacity:.55}}
+.splash.go{transform:translateX(-105%);opacity:.4}
 .sub{transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 40px rgba(0,0,0,.35);z-index:2}
 .sub.on{transform:none}
 .in{max-width:640px;margin:0 auto;padding:0 16px}
@@ -53,8 +63,15 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .note:empty{display:none}
 </style>
 
+<div class="splash" id="splash" role="button" tabindex="0" aria-label="Antippen zum Starten" style="background-image:url(splash.jpg)"><span>Antippen zum Starten</span></div>
+<nav class="tabs" aria-label="Bereiche">
+  <button type="button" data-tab="vCal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+  <button type="button" data-tab="vSum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Übersicht</button>
+  <button type="button" data-tab="vLoad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Einlesen</button>
+</nav>
+
 <!-- ===== Startseite: Kalender ===== -->
-<section class="view" id="vCal">
+<section class="view tab" id="vCal">
 <style>
 .board{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:14px 12px 12px}
 .mh{display:flex;align-items:center;gap:6px;margin-bottom:10px}
@@ -72,6 +89,9 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .d.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .d.weekend .n{color:var(--mute)}
 .d:active{transform:scale(.96)}
+.d.ft .n{color:var(--minus)}
+.d .t.g{color:var(--ink);opacity:.8;font-weight:600}
+.k-geplant{background:transparent;border:1px dashed var(--acc);height:4px}
 .k-dienst{background:var(--acc)}.k-frei{background:var(--frei)}.k-urlaub{background:var(--url)}.k-krank{background:var(--krk)}.k-sonst{background:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 4px 0;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
@@ -95,11 +115,9 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     </div>
     <div class="wd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
     <div class="days" id="days"></div>
-    <div class="legend"><span><i class="k-dienst"></i>Dienst</span><span><i class="k-frei"></i>Frei</span><span><i class="k-urlaub"></i>Urlaub</span><span><i class="k-krank"></i>Krank</span><span><i class="k-sonst"></i>Sonstiges</span><span><b></b>Besonderheit</span></div>
+    <div class="legend"><span><i class="k-dienst"></i>Dienst</span><span><i class="k-frei"></i>Frei</span><span><i class="k-urlaub"></i>Urlaub</span><span><i class="k-krank"></i>Krank</span><span><i class="k-sonst"></i>Sonstiges</span><span><i class="k-geplant"></i>Geplant</span><span><b></b>Besonderheit</span><span style="color:var(--minus)">Rot = Feiertag</span></div>
   </div>
   <button type="button" class="sum" id="bSum"><span class="big c" id="sumV">±0:00</span><span class="lab" id="sumL"></span><span class="go">›</span></button>
-  <div class="acts"><button type="button" class="pri" id="bImp">Dienstplan einlesen (PDF)</button></div>
-  <input type="file" id="fPdf" accept="application/pdf,.pdf" multiple hidden>
 </div>
 </section>
 
@@ -163,7 +181,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 </style>
 <div class="in">
   <div class="top">
-    <button type="button" class="back" id="dBack">‹ Kalender</button>
+    <button type="button" class="back" id="dBack">‹ Zurück</button>
     <span style="flex:1"></span>
     <button type="button" class="icon ghost" id="dPrev" aria-label="Vortag">‹</button>
     <button type="button" class="icon ghost" id="dNext" aria-label="Folgetag">›</button>
@@ -173,7 +191,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 </section>
 
 <!-- ===== Monatsübersicht ===== -->
-<section class="view sub" id="vSum" aria-hidden="true">
+<section class="view tab" id="vSum" hidden>
 <style>
 .tot{background:#05080b;border-radius:20px;padding:18px;text-align:center;color:#f4f7fa;border:1px solid var(--line)}
 :root[data-theme=light] .tot{background:#0f1a22}
@@ -193,9 +211,65 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .counts span{background:#111a22;color:#c9d5df;border-radius:999px;padding:3px 12px;font-size:14px}
 </style>
 <div class="in">
-  <div class="top"><button type="button" class="back" id="sBack">‹ Kalender</button><span style="flex:1"></span>
+  <div class="top"><h1 class="c">Übersicht</h1>
     <button type="button" class="icon ghost" id="sPrev" aria-label="Voriger Monat">‹</button><button type="button" class="icon ghost" id="sNext" aria-label="Nächster Monat">›</button></div>
   <div id="sBody"></div>
+</div>
+</section>
+
+<!-- ===== Reiter Einlesen ===== -->
+<section class="view tab" id="vLoad" hidden>
+<style>
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:76px;margin-bottom:10px}
+.tile .ti{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--bg2);color:var(--acc);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px}
+.tile b{display:block;font-size:17px;font-weight:600;line-height:1.25}
+.tile span.s{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.tile .go{margin-left:auto;color:var(--mute);font-size:22px}
+.exs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.exs select{flex:1 1 140px}
+.exr{background:var(--bg2);border-radius:14px;padding:12px 14px;margin-top:10px}
+.exr:empty{display:none}
+</style>
+<div class="in">
+  <div class="top"><h1 class="c">Einlesen</h1></div>
+  <p class="note" id="lNote"></p>
+  <div class="sec" style="margin-top:4px"><h3>Pläne einlesen</h3>
+    <button type="button" class="tile" id="bImp"><span class="ti">PDF</span><span><b>Monatsplan einlesen</b><span class="s">Dienste mit Zeiten, Linie und Kurs. PDF aus Safari über „Teilen → In Dateien sichern“.</span></span><span class="go">›</span></button>
+    <button type="button" class="tile" id="bYear"><span class="ti">365</span><span><b>Jahresübersicht einlesen</b><span class="s">Kürzel für das ganze Jahr, z.&nbsp;B. Jahresuebersicht-2027.json</span></span><span class="go">›</span></button>
+    <button type="button" class="tile" id="bCode"><span class="ti">✎</span><span><b>Kürzel von Hand eintragen</b><span class="s">Kürzel wählen, dann Tage antippen. Gut für die Jahresübersicht ohne Datei.</span></span><span class="go">›</span></button>
+    <input type="file" id="fPdf" accept="application/pdf,.pdf" multiple hidden>
+    <input type="file" id="fYear" accept="application/json,.json,text/plain" hidden>
+  </div>
+  <div class="sec"><h3>In den iPhone-Kalender übertragen</h3><div class="box" style="padding:14px">
+    <p class="small" style="margin:0">Dienste mit Uhrzeit, alle Kürzel (Frei, Urlaub, Jahresübersicht …) als ganztägige Termine.</p>
+    <div class="exs"><select id="xFrom" aria-label="Von Monat"></select><select id="xTo" aria-label="Bis Monat"></select></div>
+    <label class="small" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="xAll" style="width:22px;min-height:22px;flex:none;accent-color:var(--acc)"> Auch schon übertragene noch einmal mitnehmen</label>
+    <div class="acts" style="margin-top:6px"><button type="button" class="pri" id="bIcs">Kalenderdatei erstellen</button></div>
+    <div class="exr" id="xRes"></div>
+  </div></div>
+</div>
+</section>
+
+<!-- ===== Kürzel eintragen ===== -->
+<section class="view sub" id="vCode" aria-hidden="true">
+<style>
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.pal button{min-width:56px;padding:0 10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px}
+.pal button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.cg .d{min-height:58px}
+.cg .d .t{color:var(--ink)}
+</style>
+<div class="in">
+  <div class="top"><button type="button" class="back" id="cBack">‹ Fertig</button><h2 class="c">Kürzel eintragen</h2><span style="width:70px"></span></div>
+  <p class="small mute" style="margin:0 0 4px">1. Kürzel wählen · 2. Tage antippen. Nochmal antippen entfernt das Kürzel.</p>
+  <div class="pal" id="cPal"></div>
+  <div class="row" style="margin:0 0 12px"><input id="cOwn" placeholder="Eigenes Kürzel, z. B. bdu" autocomplete="off" autocapitalize="off" aria-label="Eigenes Kürzel"><button type="button" id="cOwnB">Wählen</button></div>
+  <div class="board cg">
+    <div class="mh"><button type="button" class="icon ghost" id="cPrev" aria-label="Voriger Monat">‹</button><h2 class="c" id="cMon"></h2><button type="button" class="icon ghost" id="cNext" aria-label="Nächster Monat">›</button></div>
+    <div class="wd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+    <div class="days" id="cDays"></div>
+  </div>
+  <p class="hint">Tage mit Monatsplan zeigen die Dienstzeit. Das Kürzel wird trotzdem gespeichert, zählt aber erst, wenn kein Monatsplan da ist.</p>
 </div>
 </section>
 
@@ -220,7 +294,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 <!-- ===== Einstellungen ===== -->
 <section class="view sub" id="vSet" aria-hidden="true">
 <div class="in">
-  <div class="top"><button type="button" class="back" id="eBack">‹ Kalender</button><h2 class="c">Einstellungen</h2><span style="width:80px"></span></div>
+  <div class="top"><button type="button" class="back" id="eBack">‹ Zurück</button><h2 class="c">Einstellungen</h2><span style="width:80px"></span></div>
   <div class="sec"><h3>Arbeitszeit</h3><div class="box" style="padding:14px">
     <div class="ed" style="padding:0">
       <div><label for="sSoll">Soll pro Dienst (h:mm)</label><input id="sSoll" inputmode="numeric" autocomplete="off"></div>
@@ -264,12 +338,12 @@ const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const now=new Date();
 const TODAY=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
 let view={y:now.getFullYear(),m:now.getMonth()}, sel=TODAY, editing=false, sumView={...view};
-let days={}, S={soll:468,pause:30}, pending=null;
+let days={}, S={soll:468,pause:30}, pending=null, EXP={};
 const note=t=>{$('#note').textContent=t||''};
 
 /* ---------- Abwesenheiten ---------- */
 const ABW={fze:['Echtzeitenkonto','sonst'],fzh:['Mehrleistungskonto','sonst'],fzz:['Zulagenkonto','sonst'],url:['Urlaub','urlaub'],krb:['Krank','krank'],bdu:['Bildungsurlaub','urlaub'],ubu:['Unbezahlter Urlaub','urlaub'],tar:['Tariflich Schl. 04','sonst'],tao:['Tariflich Schl. 05','sonst'],frn:['Frei normal','frei'],fre:['Frei','frei'],btr:['Betriebsrat','sonst'],sch:['Schöffe','sonst'],ohn:['Ohne Dienst','frei'],voa:['Vergütung o. Arbeitsleistung','sonst'],kru:['Krank nach Unfall','krank'],kro:['Krank o. Krankmeldung','krank'],kur:['Kur','krank'],krs:['Krankenstunden','krank'],arz:['Arztstunden','sonst'],ubz:['Unbezahlte Zeit','sonst'],dst:['Dienstgänge','sonst'],str:['Streik','sonst'],bun:['Bund bis 3 Tage','sonst'],bnd:['Bund bis X Tage','sonst'],krw:['Eingliederung','krank'],mut:['Mutterschutz','urlaub'],erz:['Erziehungsurlaub','urlaub'],ger:['Gericht','sonst'],ats:['Andere Tariftage','sonst'],tarp:['Tarif persönlich','sonst'],fzk:['Mehrleistung KD','sonst'],bv13:['BV 13 Zeitkonto','sonst'],'0sd':['0sd. Arblstg. Freist.','sonst']};
-const KIND={dienst:'Dienst',frei:'Frei',urlaub:'Urlaub',krank:'Krank',sonst:'Sonstiges'};
+const KIND={dienst:'Dienst',frei:'Frei',urlaub:'Urlaub',krank:'Krank',sonst:'Sonstiges',geplant:'Geplant'};
 const isT=s=>/^\d{1,2}:\d{2}$/.test(s||'');
 const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 function info(v){
@@ -280,8 +354,9 @@ function info(v){
     const dur=span-S.pause;
     return{kind:'dienst',span,dur,saldo:dur-S.soll};
   }
-  if(a)return{kind:a[1],label:a[0]};
-  if(v.plan||v.ist)return{kind:'sonst',label:v.plan||v.ist};
+  if(a)return{kind:a[1],label:a[0],code:v.plan||v.ist};
+  if(v.plan||v.ist)return{kind:'sonst',label:v.plan||v.ist,code:v.plan||v.ist};
+  if(v.tp){const b=ABW[String(v.tp).toLowerCase()];if(b)return{kind:b[1],label:b[0],code:v.tp,jahr:true};return{kind:'geplant',label:v.tp,code:v.tp,jahr:true}}
   return{kind:'leer'};
 }
 const hm=m=>`${Math.floor(Math.abs(m)/60)}:${pad(Math.abs(m)%60)}`;
@@ -293,13 +368,15 @@ let idb=null;const memPh={};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('dienstkalender',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 function idbDo(store,mode,fn){return new Promise((res,rej)=>{try{const t=idb.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}catch(e){rej(e)}})}
 async function saveAll(){
-  try{localStorage.setItem('dk2-days',JSON.stringify(days));localStorage.setItem('dk2-set',JSON.stringify(S))}catch(e){}
-  if(idb){try{await idbDo('kv','readwrite',s=>{s.put(days,'days');s.put(S,'settings')})}catch(e){note('Speichern hat nicht geklappt. Ist der Speicher des Handys voll?')}}
+  try{localStorage.setItem('dk2-days',JSON.stringify(days));localStorage.setItem('dk2-set',JSON.stringify(S));localStorage.setItem('dk2-exp',JSON.stringify(EXP))}catch(e){}
+  if(idb){try{await idbDo('kv','readwrite',s=>{s.put(days,'days');s.put(S,'settings');s.put(EXP,'exp')})}catch(e){note('Speichern hat nicht geklappt. Ist der Speicher des Handys voll?')}}
 }
 async function loadAll(){
   idb=await openDB();
-  let d=null,s=null;
-  if(idb){try{d=await idbDo('kv','readonly',st=>st.get('days'));s=await idbDo('kv','readonly',st=>st.get('settings'))}catch(e){}}
+  let d=null,s=null,x=null;
+  if(idb){try{d=await idbDo('kv','readonly',st=>st.get('days'));s=await idbDo('kv','readonly',st=>st.get('settings'));x=await idbDo('kv','readonly',st=>st.get('exp'))}catch(e){}}
+  if(!x){try{x=JSON.parse(localStorage.getItem('dk2-exp')||'null')}catch(e){}}
+  EXP=x&&typeof x==='object'?x:{};
   if(!d){try{d=JSON.parse(localStorage.getItem('dk2-days')||'null')}catch(e){}}
   if(!s){try{s=JSON.parse(localStorage.getItem('dk2-set')||'null')}catch(e){}}
   days=d&&typeof d==='object'?d:{};
@@ -311,16 +388,26 @@ async function putPhoto(id,blob){memPh[id]=blob;if(idb){try{await idbDo('photos'
 async function getPhoto(id){if(memPh[id])return memPh[id];if(idb){try{const b=await idbDo('photos','readonly',s=>s.get(id));if(b)memPh[id]=b;return b}catch(e){}}return null}
 async function delPhoto(id){delete memPh[id];if(idb){try{await idbDo('photos','readwrite',s=>s.delete(id))}catch(e){}}}
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
-const isEmpty=v=>!v.plan&&!v.ist&&!v.anfang&&!v.ende&&!(v.fahrten&&v.fahrten.length)&&!(v.wagen&&v.wagen.length)&&!(v.notizen&&v.notizen.length);
+const isEmpty=v=>!v.tp&&!v.ft&&!v.plan&&!v.ist&&!v.anfang&&!v.ende&&!(v.fahrten&&v.fahrten.length)&&!(v.wagen&&v.wagen.length)&&!(v.notizen&&v.notizen.length);
 function put(k,v){if(v&&!isEmpty(v))days[k]=v;else delete days[k];saveAll();renderCal();if(cur==='vDay')renderDay()}
 
 /* ---------- Navigation ---------- */
-let cur='vCal';
+let cur='vCal',tab='vCal';
 function show(id){
+  const el=$('#'+id);
+  if(el.classList.contains('tab')){
+    tab=id;for(const t of document.querySelectorAll('.tab'))t.hidden=t.id!==id;
+    document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    for(const v of document.querySelectorAll('.sub')){v.classList.remove('on');v.setAttribute('aria-hidden','true')}
+    cur=id;
+    if(id==='vSum')renderSum();if(id==='vLoad')renderLoad();if(id==='vCal')renderCal();
+    return;
+  }
   for(const v of document.querySelectorAll('.sub')){const on=v.id===id;v.classList.toggle('on',on);v.setAttribute('aria-hidden',on?'false':'true')}
-  cur=id;
-  if(id!=='vCal'){const el=$('#'+id);el.scrollTop=0}
+  cur=id;el.scrollTop=0;
 }
+const backToTab=()=>show(tab);
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='vSum')sumView={...view};show(b.dataset.tab)});
 
 /* ---------- Kalender ---------- */
 function monthStats(y,m){
@@ -336,11 +423,12 @@ function renderCal(){
     const k=keyOf(view.y,view.m,d),v=days[k],i=info(v),wd=new Date(view.y,view.m,d).getDay();
     let t='';
     if(i.kind==='dienst')t=`<span class="t">${esc(v.anfang)}</span>`;
+    else if(i.kind==='geplant')t=`<span class="t g">${esc(String(i.label).slice(0,6))}</span>`;
     else if(i.kind!=='leer')t=`<span class="k">${esc(i.kind==='sonst'?String(i.label).slice(0,6):KIND[i.kind])}</span>`;
     const dot=v&&v.notizen&&v.notizen.length?'<span class="dot"></span>':'';
     const bar=i.kind!=='leer'?`<span class="bar k-${i.kind}"></span>`:'';
     const lbl=`${d}. ${MON[view.m]}${i.kind==='dienst'?', Dienst '+v.anfang+' bis '+v.ende:i.kind!=='leer'?', '+(i.label||KIND[i.kind]):''}`;
-    h+=`<button type="button" class="d${k===TODAY?' today':''}${wd===0||wd===6?' weekend':''}" data-k="${k}" aria-label="${esc(lbl)}"><span class="n">${d}</span>${t}${dot}${bar}</button>`;
+    h+=`<button type="button" class="d${k===TODAY?' today':''}${wd===0||wd===6?' weekend':''}${v&&v.ft?' ft':''}" data-k="${k}" aria-label="${esc(lbl+(v&&v.ft?', Feiertag':''))}"><span class="n">${d}</span>${t}${dot}${bar}</button>`;
   }
   $('#days').innerHTML=h;
   const st=monthStats(view.y,view.m);
@@ -362,12 +450,15 @@ function renderDay(){
     h+=`<div class="disp">
       <div class="times"><div><div class="tm c">${esc(v.anfang)}</div><div class="or">${esc(v.startort)}</div></div><div class="ar">→</div><div class="r"><div class="tm c">${esc(v.ende)}</div><div class="or">${esc(v.endort)}</div></div></div>
       <div class="stats"><div class="st"><span>Dienstzeit</span><b>${hm(i.span)}</b></div><div class="st"><span>ohne Pause</span><b>${hm(i.dur)}</b></div><div class="st"><span>Plus/Minus</span><b class="${cls(i.saldo)}">${sg(i.saldo)}</b></div></div>
-      <div class="chips">${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Dienst <b>${esc(v.ist)}</b></span>`:''}</div></div>`;
+      <div class="chips">${v.ft?'<span class="chip"><b>Feiertag</b></span>':''}${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Dienst <b>${esc(v.ist)}</b></span>`:''}${v.tp&&v.tp!==v.plan?`<span class="chip">Jahresplan <b>${esc(v.tp)}</b></span>`:''}</div></div>`;
+  }else if(i.kind==='geplant'){
+    h+=`<div class="disp"><div class="abw c" style="color:#ffd23f">${esc(i.label)}</div><div style="color:#9fb0bf">Geplant laut Jahresübersicht · zählt erst, wenn der Monatsplan mit Zeiten da ist</div>
+      <div class="chips">${v.ft?'<span class="chip"><b>Feiertag</b></span>':''}</div></div>`;
   }else if(i.kind!=='leer'){
-    h+=`<div class="disp"><div class="abw c" style="color:var(--${i.kind==='urlaub'?'url':i.kind==='krank'?'krk':'ink'})">${esc(i.label||KIND[i.kind])}</div><div style="color:#9fb0bf">${esc(KIND[i.kind])} · zählt nicht bei Plus/Minus</div>
-      <div class="chips">${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Ist <b>${esc(v.ist)}</b></span>`:''}</div></div>`;
+    h+=`<div class="disp"><div class="abw c" style="color:var(--${i.kind==='urlaub'?'url':i.kind==='krank'?'krk':'ink'})">${esc(i.label||KIND[i.kind])}</div><div style="color:#9fb0bf">${esc(KIND[i.kind])}${i.jahr?' laut Jahresübersicht':''} · zählt nicht bei Plus/Minus</div>
+      <div class="chips">${v.ft?'<span class="chip"><b>Feiertag</b></span>':''}${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Ist <b>${esc(v.ist)}</b></span>`:''}${!v.plan&&v.tp?`<span class="chip">Kürzel <b>${esc(v.tp)}</b></span>`:''}</div></div>`;
   }else{
-    h+=`<div class="disp"><div class="abw c" style="font-size:30px">Kein Dienst eingetragen</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
+    h+=`<div class="disp"><div class="abw c" style="font-size:30px">${v.ft?'Feiertag':'Kein Dienst eingetragen'}</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
   }
   if(fahrten.length){
     h+=`<div class="sec"><h3>Linie und Kurs</h3><div class="box">${fahrten.map(f=>`<div class="fr"><span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span><span class="ft">${esc(f.anfang)} – ${esc(f.ende)}</span><span class="fo">${esc(f.startort)} → ${esc(f.endort)}</span></div>`).join('')}</div></div>`;
@@ -475,7 +566,7 @@ function renderSum(){
     const k=keyOf(y,m,d),v=days[k],i=info(v);if(i.kind==='leer')continue;
     const wd=WDS[new Date(y,m,d).getDay()];
     if(i.kind==='dienst')rows+=`<li data-k="${k}"><span class="dd">${pad(d)}.<small>${wd}</small></span><span class="mid">${esc(v.anfang)}–${esc(v.ende)} · ${hm(i.dur)}<span>Dienst ${esc(v.ist||'–')}${v.plan?' · Plan '+esc(v.plan):''}</span></span><span class="sv ${cls(i.saldo)}">${sg(i.saldo)}</span></li>`;
-    else rows+=`<li class="off" data-k="${k}"><span class="dd">${pad(d)}.<small>${wd}</small></span><span class="mid">${esc(i.label||KIND[i.kind])}<span>zählt nicht</span></span><span class="sv mute">–</span></li>`;
+    else rows+=`<li class="off" data-k="${k}"><span class="dd">${pad(d)}.<small>${wd}</small></span><span class="mid">${esc(i.label||KIND[i.kind])}<span>${i.kind==='geplant'?'geplant laut Jahresübersicht':'zählt nicht'}</span></span><span class="sv mute">–</span></li>`;
   }
   const cnt=Object.entries(st.k).filter(([,c])=>c).map(([k,c])=>`<span>${c}× ${KIND[k]}</span>`).join('');
   $('#sBody').innerHTML=`<div class="tot"><div class="lab">${MON[m]} ${y}</div><div class="big c ${cls(st.saldo)}">${st.cnt?sg(st.saldo):'±0:00'}</div><div class="lab">${st.cnt} Diensttag${st.cnt===1?'':'e'} · Soll ${hm(S.soll)} · Pause ${S.pause} Min.</div>${cnt?`<div class="counts"><span>${st.cnt}× Dienst</span>${cnt}</div>`:''}</div>
@@ -501,10 +592,10 @@ $('#fPdf').onchange=async e=>{
       if(r.monat!=null&&mon==null){mon=r.monat;yr=r.jahr}
       r.tage.forEach(t=>{all[t.tag]=t});
     }
-  }catch(err){note('Diese Datei konnte nicht gelesen werden. Speichere den Dienstplan in Safari über „Teilen → In Dateien sichern“ und wähle dann diese PDF.');return}
+  }catch(err){lnote('Diese Datei konnte nicht gelesen werden. Speichere den Dienstplan in Safari über „Teilen → In Dateien sichern“ und wähle dann diese PDF.');return}
   const list=Object.values(all).sort((a,b)=>a.tag-b.tag);
-  if(!list.length){note('In der PDF wurden keine Dienste gefunden.');return}
-  note('');pending={m:mon??view.m,y:yr??view.y,list};renderImp();show('vImp');
+  if(!list.length){lnote('In der PDF wurden keine Dienste gefunden.');return}
+  lnote('');pending={m:mon??view.m,y:yr??view.y,list};renderImp();show('vImp');
 };
 function renderImp(){
   const p=pending,yrs=[p.y-1,p.y,p.y+1];
@@ -522,7 +613,7 @@ function renderImp(){
   $('#iOk').onclick=()=>{
     const on=[...document.querySelectorAll('#iBody [data-i]')].filter(c=>c.checked).map(c=>p.list[Number(c.dataset.i)]);
     for(const t of on){const k=keyOf(p.y,p.m,t.tag),old=days[k]||{};days[k]={...old,plan:t.plan,ist:t.ist,anfang:t.anfang,startort:t.startort,ende:t.ende,endort:t.endort,fahrten:t.fahrten}}
-    saveAll();view={y:p.y,m:p.m};pending=null;renderCal();show('vCal');note(`${on.length} Tage übernommen.`);
+    saveAll();view={y:p.y,m:p.m};pending=null;show('vCal');note(`${on.length} Tage übernommen.`);
   };
 }
 
@@ -540,12 +631,13 @@ $('#bExp').onclick=async()=>{
   try{
     const ids=new Set();Object.values(days).forEach(v=>(v.notizen||[]).forEach(n=>(n.fotos||[]).forEach(id=>ids.add(id))));
     const fotos={};for(const id of ids){const b=await getPhoto(id);if(b)fotos[id]=await b2d(b)}
-    const blob=new Blob([JSON.stringify({app:'dienstkalender',version:1,erstellt:new Date().toISOString(),einstellungen:S,tage:days,fotos})],{type:'application/json'});
+    const blob=new Blob([JSON.stringify({app:'dienstkalender',version:1,erstellt:new Date().toISOString(),einstellungen:S,tage:days,fotos,exportiert:EXP})],{type:'application/json'});
     const name=`Dienstkalender-Sicherung-${TODAY}.json`;const file=new File([blob],name,{type:'application/json'});
+    if(DL){await dlSave(name,blob);$('#bMsg').textContent='Fertig. Wähle „In Dateien sichern“, falls noch nicht geschehen.';return}
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});$('#bMsg').textContent='Fertig. Wähle „In Dateien sichern“, falls noch nicht geschehen.';return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
     $('#bMsg').textContent='Die Sicherung wurde heruntergeladen.';
-  }catch(e){if(e&&e.name==='AbortError'){$('#bMsg').textContent='';return}$('#bMsg').textContent='';$('#bErr').textContent='Die Sicherung ging hier nicht. In der App auf dem Home-Bildschirm funktioniert sie.'}
+  }catch(e){if(e&&(e.name==='AbortError'||e.code==='declined')){$('#bMsg').textContent='';return}$('#bMsg').textContent='';$('#bErr').textContent='Die Sicherung ging hier nicht. In der App auf dem Home-Bildschirm funktioniert sie.'}
 };
 $('#bRes').onclick=()=>$('#fRes').click();
 const d2b=u=>{const [h,b]=u.split(',');const mt=(/data:([^;]+)/.exec(h)||[])[1]||'image/jpeg';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mt})};
@@ -561,11 +653,146 @@ $('#fRes').onchange=async e=>{
     const d=resData;resData=null;
     try{
       for(const [id,url] of Object.entries(d.fotos||{}))await putPhoto(id,d2b(String(url)));
-      days=d.tage;if(d.einstellungen&&Number.isFinite(d.einstellungen.soll)&&Number.isFinite(d.einstellungen.pause))S=d.einstellungen;
+      days=d.tage;EXP=d.exportiert&&typeof d.exportiert==='object'?d.exportiert:{};if(d.einstellungen&&Number.isFinite(d.einstellungen.soll)&&Number.isFinite(d.einstellungen.pause))S=d.einstellungen;
       await saveAll();renderCal();$('#bMsg').textContent='Sicherung geladen.';
     }catch(err){$('#bMsg').textContent='';$('#bErr').textContent='Beim Laden ist ein Fehler aufgetreten.'}
   };
 };
+
+/* ---------- Jahresübersicht ---------- */
+$('#bYear').onclick=()=>$('#fYear').click();
+$('#fYear').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(err){lnote('Diese Datei ist keine Jahresübersicht.');return}
+  if(!d||d.app!=='dienstkalender-jahr'||typeof d.tage!=='object'){lnote('Diese Datei ist keine Jahresübersicht.');return}
+  const ks=Object.keys(d.tage).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  if(!ks.length){lnote('In der Datei stehen keine Tage.');return}
+  const withMonth=ks.filter(k=>{const v=days[k];return v&&(v.plan||v.ist||v.anfang)}).length;
+  const cnt={};ks.forEach(k=>{const c=String(d.tage[k].plan||'');cnt[c]=(cnt[c]||0)+1});
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,n])=>`<span class="chip" style="background:var(--bg2);color:var(--ink)">${esc(c)} <b>${n}×</b></span>`).join('');
+  const ft=ks.filter(k=>d.tage[k].feiertag).length;
+  lnote('');
+  $('#iBody').innerHTML=`<div class="box" style="padding:16px"><div class="c" style="font-size:30px;font-weight:700;line-height:1.1">Jahresübersicht ${esc(d.jahr||ks[0].slice(0,4))}</div>
+   <p class="small mute" style="margin:4px 0 10px">${ks.length} Tage · ${ft} Feiertage${d.quelle?' · '+esc(d.quelle):''}</p><div class="chips" style="margin:0">${top}</div>
+   <p class="small" style="margin:14px 0 0">Die Kürzel werden den Tagen zugeordnet. Tage mit Monatsplan behalten ihre Dienstzeiten${withMonth?` (${withMonth} Tage betroffen)`:''}. Wagen und Besonderheiten bleiben erhalten.</p></div>
+   <div class="sec"><h3>Monate</h3><div class="box">${monthsOf(ks).map(([y,m,n])=>`<div class="fr" style="grid-template-columns:minmax(0,1fr) auto"><span>${MON[m]} ${y}</span><span class="mute small">${n} Tage</span></div>`).join('')}</div></div>
+   <div class="stick"><button type="button" class="pri" id="yOk">In Kalender übernehmen</button></div>`;
+  show('vImp');
+  $('#yOk').onclick=()=>{
+    for(const k of ks){const e2=d.tage[k];const v=clone(days[k]);v.tp=String(e2.plan||'').trim();if(e2.feiertag)v.ft=true;else delete v.ft;if(!v.tp)delete v.tp;if(!isEmpty(v))days[k]=v;else delete days[k]}
+    saveAll();const [y,m]=ks[0].split('-').map(Number);view={y,m:m-1};show('vCal');note(`Jahresübersicht übernommen: ${ks.length} Tage.`);
+  };
+};
+function monthsOf(ks){const o={};ks.forEach(k=>{const id=k.slice(0,7);o[id]=(o[id]||0)+1});return Object.entries(o).map(([id,n])=>[Number(id.slice(0,4)),Number(id.slice(5,7))-1,n])}
+const lnote=t=>{$('#lNote').textContent=t||''};
+
+/* ---------- Kürzel von Hand ---------- */
+const PAL=['frn','url','krb','1748','-F1-','-F2-','-F3-','-F4-','-F5-','-M1-','-M2-','-M3-','-M4-','-T1-','-T2-','-T3-','-T4-'];
+let cSel='frn',cView={...view};
+function renderCode(){
+  const pal=PAL.includes(cSel)?PAL:[...PAL,cSel];
+  $('#cPal').innerHTML=pal.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cSel}">${esc(c)}</button>`).join('')+`<button type="button" data-c="" aria-pressed="${cSel===''}" style="font-family:Barlow,sans-serif;font-weight:600">Entfernen</button>`;
+  document.querySelectorAll('#cPal [data-c]').forEach(b=>b.onclick=()=>{cSel=b.dataset.c;renderCode()});
+  $('#cMon').textContent=`${MON[cView.m]} ${cView.y}`;
+  const lead=(new Date(cView.y,cView.m,1).getDay()+6)%7,n=new Date(cView.y,cView.m+1,0).getDate();
+  let h='';for(let i=0;i<lead;i++)h+='<div class="d out"></div>';
+  for(let d=1;d<=n;d++){const k=keyOf(cView.y,cView.m,d),v=days[k]||{},i=info(days[k]);
+    const t=i.kind==='dienst'?`<span class="t" style="color:var(--acc)">${esc(v.anfang)}</span>`:(v.tp||v.plan)?`<span class="t">${esc(String(v.tp||v.plan).slice(0,6))}</span>`:'';
+    h+=`<button type="button" class="d${v.ft?' ft':''}" data-k="${k}" aria-label="${d}. ${MON[cView.m]}${v.tp?', '+esc(v.tp):''}"><span class="n">${d}</span>${t}${i.kind!=='leer'?`<span class="bar k-${i.kind}"></span>`:''}</button>`}
+  $('#cDays').innerHTML=h;
+}
+$('#cDays').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;const v=clone(days[k]);
+  if(!cSel||v.tp===cSel)delete v.tp;else v.tp=cSel;
+  if(!isEmpty(v))days[k]=v;else delete days[k];saveAll();renderCode()};
+$('#cPrev').onclick=()=>{cView.m--;if(cView.m<0){cView.m=11;cView.y--}renderCode()};
+$('#cNext').onclick=()=>{cView.m++;if(cView.m>11){cView.m=0;cView.y++}renderCode()};
+$('#cOwnB').onclick=()=>{const c=$('#cOwn').value.trim();if(c){cSel=c;$('#cOwn').value='';renderCode()}};
+$('#bCode').onclick=()=>{cView={...view};renderCode();show('vCode')};
+$('#cBack').onclick=()=>{renderCal();backToTab()};
+
+/* ---------- Dateien speichern (Claude-Vorschau) ---------- */
+let DL=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+async function dlSave(name,blob){await DL.save({filename:name,data:blob})}
+
+/* ---------- Kalender-Export (.ics) ---------- */
+function renderLoad(){
+  const opts=[];const base=new Date(view.y,view.m-12,1);
+  for(let i=0;i<36;i++){const t=new Date(base.getFullYear(),base.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()])}
+  const o=(sy,sm)=>opts.map(([y,m])=>`<option value="${y}-${m}"${y===sy&&m===sm?' selected':''}>${MON[m].slice(0,3)}. ${y}</option>`).join('');
+  if(!$('#xFrom').dataset.set){$('#xFrom').innerHTML=o(view.y,view.m);$('#xTo').innerHTML=o(view.y,view.m);$('#xFrom').dataset.set='1'}
+}
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function fold(l){const out=[];let cur='';for(const ch of l){if(new TextEncoder().encode(cur+ch).length>73){out.push(cur);cur=' '+ch}else cur+=ch}out.push(cur);return out.join('\r\n')}
+const dstr=k=>k.replace(/-/g,'');
+function nextDay(k){const [y,m,d]=k.split('-').map(Number);const t=new Date(y,m-1,d+1);return keyOf(t.getFullYear(),t.getMonth(),t.getDate())}
+function eventOf(k,v){
+  const i=info(v);if(i.kind==='leer')return null;
+  if(i.kind==='dienst'){
+    const fs=[...new Set((v.fahrten||[]).map(f=>`${f.linie}/${f.kurs}`))];
+    const title=`Dienst ${v.ist||v.plan||''}`.trim()+(fs.length?' · '+fs.join(', '):'');
+    const t1=v.anfang.padStart(5,'0').replace(':',''),t2=v.ende.padStart(5,'0').replace(':','');
+    const endK=toMin(v.ende)<toMin(v.anfang)?nextDay(k):k;
+    const desc=[v.plan?'Plan '+v.plan:'',v.ft?'Feiertag':'',...(v.fahrten||[]).map(f=>`Linie ${f.linie} Kurs ${f.kurs}: ${f.anfang} ${f.startort} – ${f.ende} ${f.endort}`)].filter(Boolean).join('\n');
+    return{title,start:`DTSTART:${dstr(k)}T${t1}00`,end:`DTEND:${dstr(endK)}T${t2}00`,loc:`${v.startort||''} → ${v.endort||''}`,desc};
+  }
+  let title=i.kind==='frei'||i.kind==='urlaub'||i.kind==='krank'?KIND[i.kind]:String(i.code||i.label);
+  if(i.kind==='sonst'&&ABW[String(i.code).toLowerCase()])title=i.label;
+  if(v.ft)title+=' (Feiertag)';
+  return{title,start:`DTSTART;VALUE=DATE:${dstr(k)}`,end:`DTEND;VALUE=DATE:${dstr(nextDay(k))}`,loc:'',desc:`Kürzel: ${i.code||i.label}${i.jahr?' (Jahresübersicht)':''}`};
+}
+let icsPending=null;
+$('#bIcs').onclick=()=>{
+  const [fy,fm]=$('#xFrom').value.split('-').map(Number),[ty,tm]=$('#xTo').value.split('-').map(Number);
+  const from=new Date(fy,fm,1),to=new Date(ty,tm+1,0);
+  if(to<from){$('#xRes').textContent='„Bis“ liegt vor „Von“.';return}
+  const all=$('#xAll').checked,evs=[];let skip=0;
+  for(let t=new Date(from);t<=to;t.setDate(t.getDate()+1)){
+    const k=keyOf(t.getFullYear(),t.getMonth(),t.getDate()),ev=eventOf(k,days[k]);if(!ev)continue;
+    const sig=[ev.title,ev.start,ev.end,ev.loc].join('|');
+    if(!all&&EXP[k]&&EXP[k].sig===sig){skip++;continue}
+    evs.push({k,ev,sig,seq:EXP[k]?(EXP[k].seq||0)+1:0});
+  }
+  if(!evs.length){$('#xRes').innerHTML=`Nichts Neues zu übertragen${skip?` (${skip} Einträge sind schon im Kalender)`:''}. Setz den Haken oben, um alles noch einmal zu übertragen.`;return}
+  const now=new Date(),stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//by Kasi//Dienstkalender//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Dienste'];
+  for(const {k,ev,seq} of evs){
+    L.push('BEGIN:VEVENT',`UID:${k}@dienstkalender-kasi`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,ev.start,ev.end,fold('SUMMARY:'+icsEsc(ev.title)));
+    if(ev.loc&&ev.loc!==' → ')L.push(fold('LOCATION:'+icsEsc(ev.loc)));
+    if(ev.desc)L.push(fold('DESCRIPTION:'+icsEsc(ev.desc)));
+    if(ev.start.includes('VALUE=DATE'))L.push('TRANSP:TRANSPARENT');
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  const blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'});
+  const name=`Dienste-${MON[fm]}-${fy}${fy!==ty||fm!==tm?`-bis-${MON[tm]}-${ty}`:''}.ics`;
+  icsPending={evs,blob,name,url:URL.createObjectURL(blob)};
+  const nd=evs.filter(x=>!x.ev.start.includes('VALUE=DATE')).length;
+  $('#xRes').innerHTML=`<b>${evs.length} Termine bereit</b><br><span class="small mute">${nd} Dienste mit Uhrzeit, ${evs.length-nd} ganztägig${skip?` · ${skip} schon übertragen, ausgelassen`:''}</span>
+   <div class="acts"><a class="pri" id="xOpen" href="${icsPending.url}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;text-decoration:none;flex:1 1 140px">Zum Kalender hinzufügen</a><button type="button" id="xShare">Als Datei teilen</button></div>
+   <p class="hint">Im Kalender auf „Alle hinzufügen“ tippen und den Kalender wählen. Klappt der erste Knopf nicht: „Als Datei teilen“ → „In Dateien sichern“, dann die Datei in „Dateien“ antippen.</p>`;
+  $('#xOpen').onclick=async e=>{
+    if(!DL){markExp();return}
+    e.preventDefault();
+    try{await dlSave(icsPending.name,icsPending.blob);markExp()}
+    catch(err){if(err&&err.code!=='declined')$('#xRes').insertAdjacentHTML('beforeend','<p class="err">Speichern ging hier nicht.</p>')}
+  };
+  $('#xShare').onclick=async()=>{
+    const file=new File([icsPending.blob],icsPending.name,{type:'text/calendar'});
+    try{
+      if(DL){await dlSave(icsPending.name,icsPending.blob);markExp();return}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:icsPending.name})}
+      else{const a=document.createElement('a');a.href=icsPending.url;a.download=icsPending.name;document.body.appendChild(a);a.click();a.remove()}
+      markExp();
+    }catch(err){if(!(err&&err.name==='AbortError'))$('#xRes').insertAdjacentHTML('beforeend','<p class="err">Teilen ging hier nicht. In der App auf dem Home-Bildschirm funktioniert es.</p>')}
+  };
+};
+function markExp(){if(!icsPending)return;for(const {k,sig,seq} of icsPending.evs)EXP[k]={sig,seq};saveAll()}
+
+/* ---------- Startbild ---------- */
+{const sp=$('#splash');const go=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');setTimeout(()=>sp.remove(),600)};
+ sp.onclick=go;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()};
+ const img=new Image();img.onerror=()=>sp.remove();img.src='splash.jpg';}
 
 /* ---------- Bedienung ---------- */
 function openDay(k){sel=k;editing=false;renderDay();show('vDay')}
@@ -574,14 +801,13 @@ $('#days').onclick=e=>{const b=e.target.closest('[data-k]');if(b)openDay(b.datas
 $('#prev').onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderCal()};
 $('#next').onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderCal()};
 $('#today').onclick=()=>{view={y:now.getFullYear(),m:now.getMonth()};renderCal()};
-$('#bSum').onclick=()=>{sumView={...view};renderSum();show('vSum')};
+$('#bSum').onclick=()=>{sumView={...view};show('vSum')};
 $('#sPrev').onclick=()=>{sumView.m--;if(sumView.m<0){sumView.m=11;sumView.y--}renderSum()};
 $('#sNext').onclick=()=>{sumView.m++;if(sumView.m>11){sumView.m=0;sumView.y++}renderSum()};
 $('#bSet').onclick=openSet;
-$('#dBack').onclick=()=>{editing=false;renderCal();show('vCal')};
-$('#sBack').onclick=()=>show('vCal');
-$('#eBack').onclick=()=>show('vCal');
-$('#iBack').onclick=()=>{pending=null;show('vCal')};
+$('#dBack').onclick=()=>{editing=false;backToTab()};
+$('#eBack').onclick=backToTab;
+$('#iBack').onclick=()=>{pending=null;backToTab()};
 $('#dPrev').onclick=()=>shiftDay(-1);
 $('#dNext').onclick=()=>shiftDay(1);
 // Wischen: vom linken Rand = zurück, sonst Tag vor/zurück
@@ -589,7 +815,7 @@ let tx0=null;
 $('#vDay').addEventListener('touchstart',e=>{const t=e.touches[0];const tag=e.target.tagName;tx0=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')?null:{x:t.clientX,y:t.clientY}},{passive:true});
 $('#vDay').addEventListener('touchend',e=>{
   if(!tx0||editing)return;const t=e.changedTouches[0],dx=t.clientX-tx0.x,dy=t.clientY-tx0.y;
-  if(Math.abs(dx)>70&&Math.abs(dy)<45){if(dx>0&&tx0.x<30){renderCal();show('vCal')}else shiftDay(dx>0?-1:1)}
+  if(Math.abs(dx)>70&&Math.abs(dy)<45){if(dx>0&&tx0.x<30){backToTab()}else shiftDay(dx>0?-1:1)}
   tx0=null;
 },{passive:true});
 
