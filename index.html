@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1319">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dienste">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Mein Dienstkalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kräftig, nachtfest, ein Werkzeug für den Führerstand – um 3:45 Uhr lesbar
+   IDEA: die Fahrgastanzeige an der Haltestelle – große helle Zeiten auf dunklem Grund
+   PICTURE: der Monatskalender als Anzeigetafel; Tage schieben sich als eigene Seite herein
+   COLOUR and TYPE: Graphit, Signalblau, Mint für Plus, Koralle für Minus; Barlow Condensed für Zahlen
+   LAYOUT: eine Spalte, Seiten wie in einer iPhone-App, max. 640px breit */
+:root{color-scheme:dark;--bg:#0d1319;--bg2:#141c24;--card:#18222c;--line:#26333f;--ink:#eef3f7;--mute:#8a9bab;--acc:#4d9bff;--plus:#3ad6a8;--minus:#ff6f61;--url:#b48cff;--krk:#ffb347;--frei:#5c6b78;--note:#ffd23f;--sa:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+:root[data-theme=light]{color-scheme:light;--bg:#eef2f5;--bg2:#e3e9ee;--card:#fff;--line:#d5dee5;--ink:#0f1a22;--mute:#5a6b78;--acc:#0b63c9;--plus:#0f9e75;--minus:#d93d2f;--url:#7a4fd6;--krk:#c77700;--frei:#8796a3;--note:#c79600}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,sans-serif;overflow:hidden}
+.c{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.ghost{background:transparent;border-color:transparent}
+input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:9px 12px;width:100%}
+.mute{color:var(--mute)}.small{font-size:14px}
+.plus{color:var(--plus)}.minus{color:var(--minus)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.view{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding:calc(var(--sa) + 10px) 0 calc(var(--sb) + 28px)}
+.sub{transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 40px rgba(0,0,0,.35);z-index:2}
+.sub.on{transform:none}
+.in{max-width:640px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:8px;min-height:52px;margin-bottom:6px}
+.top h1,.top h2{flex:1;margin:0;font-weight:700;line-height:1.05}
+.top h1{font-size:34px}.top h2{font-size:24px;text-align:center}
+.icon{min-width:44px;padding:0 10px;font-size:22px;line-height:1}
+.back{font-size:17px;color:var(--acc);border:0;background:transparent;padding:0 6px;font-weight:600}
+.note{background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+.note:empty{display:none}
+</style>
+
+<!-- ===== Startseite: Kalender ===== -->
+<section class="view" id="vCal">
+<style>
+.board{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:14px 12px 12px}
+.mh{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.mh h2{flex:1;margin:0;font-size:26px;text-align:center;line-height:1.05;font-weight:700;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh #today{padding:0 12px;font-size:15px}
+.wd,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd div{text-align:center;font-size:13px;color:var(--mute);padding-bottom:4px}
+.d{position:relative;min-height:64px;border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.d.out{visibility:hidden}
+.d .n{font-weight:600;font-size:17px;line-height:1.1}
+.d .t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;line-height:1;color:var(--acc);white-space:nowrap}
+.d .k{font-size:12px;line-height:1;color:var(--mute);white-space:nowrap}
+.d .bar{position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:3px}
+.d .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--note)}
+.d.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.d.weekend .n{color:var(--mute)}
+.d:active{transform:scale(.96)}
+.k-dienst{background:var(--acc)}.k-frei{background:var(--frei)}.k-urlaub{background:var(--url)}.k-krank{background:var(--krk)}.k-sonst{background:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 4px 0;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--note);margin-right:6px;font-weight:400}
+.sum{margin-top:14px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;width:100%;text-align:left;min-height:84px}
+.sum .big{font-size:44px;font-weight:700;line-height:1}
+.sum .lab{flex:1;font-size:15px;color:var(--mute);line-height:1.35}
+.sum .lab b{color:var(--ink);font-weight:600;display:block;font-size:17px}
+.sum .go{font-size:22px;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts>button{flex:1 1 140px}
+</style>
+<div class="in">
+  <div class="top"><h1 class="c">Dienste</h1><button type="button" id="today">Heute</button><button type="button" class="icon ghost" id="bSet" aria-label="Einstellungen">⚙︎</button></div>
+  <p class="note" id="note"></p>
+  <div class="board">
+    <div class="mh">
+      <button type="button" class="icon ghost" id="prev" aria-label="Voriger Monat">‹</button>
+      <h2 class="c" id="mon"></h2>
+      <button type="button" class="icon ghost" id="next" aria-label="Nächster Monat">›</button>
+    </div>
+    <div class="wd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
+    <div class="days" id="days"></div>
+    <div class="legend"><span><i class="k-dienst"></i>Dienst</span><span><i class="k-frei"></i>Frei</span><span><i class="k-urlaub"></i>Urlaub</span><span><i class="k-krank"></i>Krank</span><span><i class="k-sonst"></i>Sonstiges</span><span><b></b>Besonderheit</span></div>
+  </div>
+  <button type="button" class="sum" id="bSum"><span class="big c" id="sumV">±0:00</span><span class="lab" id="sumL"></span><span class="go">›</span></button>
+  <div class="acts"><button type="button" class="pri" id="bImp">Dienstplan einlesen (PDF)</button></div>
+  <input type="file" id="fPdf" accept="application/pdf,.pdf" multiple hidden>
+</div>
+</section>
+
+<!-- ===== Tagesseite ===== -->
+<section class="view sub" id="vDay" aria-hidden="true">
+<style>
+.dhead{text-align:center;margin:2px 0 14px}
+.dhead .wdn{font-size:15px;color:var(--mute);text-transform:none}
+.dhead .dt{font-size:30px;font-weight:700;line-height:1.05}
+.disp{background:#05080b;border:1px solid var(--line);border-radius:20px;padding:18px 16px 16px;color:#f4f7fa}
+:root[data-theme=light] .disp{background:#0f1a22}
+.times{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:4px}
+.times .tm{font-size:clamp(38px,12vw,60px);font-weight:700;line-height:.95;color:#ffd23f;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.times .or{font-size:15px;color:#9fb0bf;margin-top:4px;font-weight:600;letter-spacing:.5px}
+.times .r{text-align:right}
+.times .ar{font-size:22px;color:#5d6e7d;padding:0 2px 26px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.st{background:#111a22;border-radius:12px;padding:8px 10px}
+.st span{display:block;font-size:12px;color:#8a9bab}
+.st b{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;line-height:1.1;white-space:nowrap}
+.abw{font-size:40px;font-weight:700;line-height:1;margin:4px 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#111a22;border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap;color:#c9d5df}
+.chip b{color:#fff;font-weight:600}
+.sec{margin-top:22px}
+.sec h3{font-size:13px;letter-spacing:0;color:var(--mute);font-weight:600;margin:0 0 8px 4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 14px}
+.fr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.fr:last-child{border-bottom:0}
+.lk{display:flex;align-items:baseline;gap:6px;background:var(--acc);color:#fff;border-radius:10px;padding:3px 10px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;line-height:1.2;white-space:nowrap}
+.lk small{font-size:14px;opacity:.85;font-weight:600}
+.fr .ft{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;white-space:nowrap}
+.fr .fo{font-size:14px;color:var(--mute);white-space:nowrap;text-align:right}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>input,.row>select{flex:1 1 140px}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wl li:last-child{border-bottom:0}
+.wl .nr{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;letter-spacing:1.5px;line-height:1}
+.wl .zu{flex:1;font-size:14px;color:var(--mute)}
+.x{border:0;background:transparent;min-width:44px;font-size:20px;color:var(--mute)}
+.err{color:var(--minus);font-size:14px;margin:6px 0 0;min-height:0}
+.err:empty{display:none}
+.nt{padding:12px 0;border-bottom:1px solid var(--line)}
+.nt:last-child{border-bottom:0}
+.nt .nh{display:flex;align-items:center;gap:8px}
+.nt .nz{font-family:"Barlow Condensed",sans-serif;font-weight:700;color:var(--note);font-size:18px}
+.nt p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ph button{padding:0;border-radius:10px;overflow:hidden;width:76px;height:76px;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.nf textarea{min-height:90px}
+.empty{padding:14px 0;color:var(--mute);font-size:15px}
+.ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0}
+.ed label{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.ed .full{grid-column:1/-1}
+.ed textarea{min-height:110px;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.quick button{flex:1 1 90px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<div class="in">
+  <div class="top">
+    <button type="button" class="back" id="dBack">‹ Kalender</button>
+    <span style="flex:1"></span>
+    <button type="button" class="icon ghost" id="dPrev" aria-label="Vortag">‹</button>
+    <button type="button" class="icon ghost" id="dNext" aria-label="Folgetag">›</button>
+  </div>
+  <div id="dBody"></div>
+</div>
+</section>
+
+<!-- ===== Monatsübersicht ===== -->
+<section class="view sub" id="vSum" aria-hidden="true">
+<style>
+.tot{background:#05080b;border-radius:20px;padding:18px;text-align:center;color:#f4f7fa;border:1px solid var(--line)}
+:root[data-theme=light] .tot{background:#0f1a22}
+.tot .big{font-size:64px;font-weight:700;line-height:1}
+.tot .lab{color:#9fb0bf;font-size:15px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .dd{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;line-height:1.05}
+.tl .dd small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.tl .mid{font-size:15px;line-height:1.3}
+.tl .mid span{display:block;font-size:13px;color:var(--mute)}
+.tl .sv{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;white-space:nowrap;text-align:right}
+.tl li.off .mid{color:var(--mute)}
+.tl li.foot{border-top:2px solid var(--ink);border-bottom:0;margin-top:4px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+.counts span{background:#111a22;color:#c9d5df;border-radius:999px;padding:3px 12px;font-size:14px}
+</style>
+<div class="in">
+  <div class="top"><button type="button" class="back" id="sBack">‹ Kalender</button><span style="flex:1"></span>
+    <button type="button" class="icon ghost" id="sPrev" aria-label="Voriger Monat">‹</button><button type="button" class="icon ghost" id="sNext" aria-label="Nächster Monat">›</button></div>
+  <div id="sBody"></div>
+</div>
+</section>
+
+<!-- ===== Dienstplan prüfen ===== -->
+<section class="view sub" id="vImp" aria-hidden="true">
+<style>
+.rvl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.rvl label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rvl input{width:22px;height:22px;min-height:22px;margin-top:3px;flex:none;accent-color:var(--acc)}
+.rvl .dt{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;min-width:2.4em;line-height:1.2}
+.rvl .x2{font-size:14px;color:var(--mute)}
+.ov{font-size:12px;color:var(--krk);font-weight:600}
+.stick{position:sticky;bottom:calc(var(--sb) + 8px);display:flex;gap:8px;margin-top:14px}
+.stick button{flex:1;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+</style>
+<div class="in">
+  <div class="top"><button type="button" class="back" id="iBack">‹ Abbrechen</button><h2 class="c">Plan prüfen</h2><span style="width:80px"></span></div>
+  <div id="iBody"></div>
+</div>
+</section>
+
+<!-- ===== Einstellungen ===== -->
+<section class="view sub" id="vSet" aria-hidden="true">
+<div class="in">
+  <div class="top"><button type="button" class="back" id="eBack">‹ Kalender</button><h2 class="c">Einstellungen</h2><span style="width:80px"></span></div>
+  <div class="sec"><h3>Arbeitszeit</h3><div class="box" style="padding:14px">
+    <div class="ed" style="padding:0">
+      <div><label for="sSoll">Soll pro Dienst (h:mm)</label><input id="sSoll" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="sPause">Pause abziehen (Minuten)</label><input id="sPause" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    <p class="hint">Plus/Minus = (Ende − Anfang − Pause) − Soll. Es zählen nur Tage mit Dienstzeiten.</p>
+    <p class="err" id="sErr"></p>
+    <div class="acts"><button type="button" class="pri" id="sSave">Speichern</button></div>
+  </div></div>
+  <div class="sec"><h3>Sicherung</h3><div class="box" style="padding:14px">
+    <p class="small mute" style="margin:0 0 10px">Alle Daten liegen nur auf diesem Handy. Mach ab und zu eine Sicherung und leg sie in „Dateien“ ab. Wenn das Handy weg ist oder die App gelöscht wird, sind sonst auch die Daten weg.</p>
+    <div class="acts" style="margin-top:0"><button type="button" class="pri" id="bExp">Sicherung erstellen</button><button type="button" id="bRes">Sicherung laden</button></div>
+    <input type="file" id="fRes" accept="application/json,.json" hidden>
+    <p class="err" id="bErr"></p><p class="small" id="bMsg" style="margin:8px 0 0"></p>
+  </div></div>
+  <div class="sec"><h3>Auf den Home-Bildschirm</h3><div class="box" style="padding:14px">
+    <p class="small" style="margin:0">In Safari öffnen, unten auf „Teilen“ tippen und dann „Zum Home-Bildschirm“ wählen. Danach startet die App wie jede andere und funktioniert auch ohne Internet.</p>
+  </div></div>
+</div>
+</section>
+
+<!-- ===== Foto groß ===== -->
+<style>
+.lb{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.92);display:flex;flex-direction:column;padding:calc(var(--sa) + 8px) 12px calc(var(--sb) + 12px)}
+.lb[hidden]{display:none}
+.lb .bar2{display:flex;justify-content:space-between;gap:8px}
+.lb button{background:#1b2630;border-color:#2d3b47;color:#fff}
+.lb img{flex:1;min-height:0;object-fit:contain;width:100%;margin-top:10px}
+</style>
+<div class="lb" id="lb" hidden><div class="bar2"><button type="button" id="lbDel">Foto löschen</button><button type="button" id="lbX">Schließen</button></div><img id="lbImg" alt="Foto"></div>
+
+<script src="pdfparse.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const now=new Date();
+const TODAY=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
+let view={y:now.getFullYear(),m:now.getMonth()}, sel=TODAY, editing=false, sumView={...view};
+let days={}, S={soll:468,pause:30}, pending=null;
+const note=t=>{$('#note').textContent=t||''};
+
+/* ---------- Abwesenheiten ---------- */
+const ABW={fze:['Echtzeitenkonto','sonst'],fzh:['Mehrleistungskonto','sonst'],fzz:['Zulagenkonto','sonst'],url:['Urlaub','urlaub'],krb:['Krank','krank'],bdu:['Bildungsurlaub','urlaub'],ubu:['Unbezahlter Urlaub','urlaub'],tar:['Tariflich Schl. 04','sonst'],tao:['Tariflich Schl. 05','sonst'],frn:['Frei normal','frei'],fre:['Frei','frei'],btr:['Betriebsrat','sonst'],sch:['Schöffe','sonst'],ohn:['Ohne Dienst','frei'],voa:['Vergütung o. Arbeitsleistung','sonst'],kru:['Krank nach Unfall','krank'],kro:['Krank o. Krankmeldung','krank'],kur:['Kur','krank'],krs:['Krankenstunden','krank'],arz:['Arztstunden','sonst'],ubz:['Unbezahlte Zeit','sonst'],dst:['Dienstgänge','sonst'],str:['Streik','sonst'],bun:['Bund bis 3 Tage','sonst'],bnd:['Bund bis X Tage','sonst'],krw:['Eingliederung','krank'],mut:['Mutterschutz','urlaub'],erz:['Erziehungsurlaub','urlaub'],ger:['Gericht','sonst'],ats:['Andere Tariftage','sonst'],tarp:['Tarif persönlich','sonst'],fzk:['Mehrleistung KD','sonst'],bv13:['BV 13 Zeitkonto','sonst'],'0sd':['0sd. Arblstg. Freist.','sonst']};
+const KIND={dienst:'Dienst',frei:'Frei',urlaub:'Urlaub',krank:'Krank',sonst:'Sonstiges'};
+const isT=s=>/^\d{1,2}:\d{2}$/.test(s||'');
+const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+function info(v){
+  if(!v)return{kind:'leer'};
+  const a=ABW[String(v.plan||'').toLowerCase()]||ABW[String(v.ist||'').toLowerCase()];
+  if(isT(v.anfang)&&isT(v.ende)){
+    let span=toMin(v.ende)-toMin(v.anfang);if(span<0)span+=1440;
+    const dur=span-S.pause;
+    return{kind:'dienst',span,dur,saldo:dur-S.soll};
+  }
+  if(a)return{kind:a[1],label:a[0]};
+  if(v.plan||v.ist)return{kind:'sonst',label:v.plan||v.ist};
+  return{kind:'leer'};
+}
+const hm=m=>`${Math.floor(Math.abs(m)/60)}:${pad(Math.abs(m)%60)}`;
+const sg=m=>(m>0?'+':m<0?'−':'±')+hm(m);
+const cls=m=>m>0?'plus':m<0?'minus':'';
+
+/* ---------- Speicher (nur auf dem Gerät) ---------- */
+let idb=null;const memPh={};
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('dienstkalender',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbDo(store,mode,fn){return new Promise((res,rej)=>{try{const t=idb.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}catch(e){rej(e)}})}
+async function saveAll(){
+  try{localStorage.setItem('dk2-days',JSON.stringify(days));localStorage.setItem('dk2-set',JSON.stringify(S))}catch(e){}
+  if(idb){try{await idbDo('kv','readwrite',s=>{s.put(days,'days');s.put(S,'settings')})}catch(e){note('Speichern hat nicht geklappt. Ist der Speicher des Handys voll?')}}
+}
+async function loadAll(){
+  idb=await openDB();
+  let d=null,s=null;
+  if(idb){try{d=await idbDo('kv','readonly',st=>st.get('days'));s=await idbDo('kv','readonly',st=>st.get('settings'))}catch(e){}}
+  if(!d){try{d=JSON.parse(localStorage.getItem('dk2-days')||'null')}catch(e){}}
+  if(!s){try{s=JSON.parse(localStorage.getItem('dk2-set')||'null')}catch(e){}}
+  days=d&&typeof d==='object'?d:{};
+  if(s&&Number.isFinite(s.soll)&&Number.isFinite(s.pause))S=s;
+  if(!idb)note('Fotos werden in dieser Ansicht nicht dauerhaft gespeichert. Öffne die App vom Home-Bildschirm.');
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+async function putPhoto(id,blob){memPh[id]=blob;if(idb){try{await idbDo('photos','readwrite',s=>s.put(blob,id))}catch(e){}}}
+async function getPhoto(id){if(memPh[id])return memPh[id];if(idb){try{const b=await idbDo('photos','readonly',s=>s.get(id));if(b)memPh[id]=b;return b}catch(e){}}return null}
+async function delPhoto(id){delete memPh[id];if(idb){try{await idbDo('photos','readwrite',s=>s.delete(id))}catch(e){}}}
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const isEmpty=v=>!v.plan&&!v.ist&&!v.anfang&&!v.ende&&!(v.fahrten&&v.fahrten.length)&&!(v.wagen&&v.wagen.length)&&!(v.notizen&&v.notizen.length);
+function put(k,v){if(v&&!isEmpty(v))days[k]=v;else delete days[k];saveAll();renderCal();if(cur==='vDay')renderDay()}
+
+/* ---------- Navigation ---------- */
+let cur='vCal';
+function show(id){
+  for(const v of document.querySelectorAll('.sub')){const on=v.id===id;v.classList.toggle('on',on);v.setAttribute('aria-hidden',on?'false':'true')}
+  cur=id;
+  if(id!=='vCal'){const el=$('#'+id);el.scrollTop=0}
+}
+
+/* ---------- Kalender ---------- */
+function monthStats(y,m){
+  const n=new Date(y,m+1,0).getDate();let saldo=0,cnt=0;const k={frei:0,urlaub:0,krank:0,sonst:0};
+  for(let d=1;d<=n;d++){const i=info(days[keyOf(y,m,d)]);if(i.kind==='dienst'){saldo+=i.saldo;cnt++}else if(k[i.kind]!==undefined)k[i.kind]++}
+  return{saldo,cnt,k};
+}
+function renderCal(){
+  $('#mon').textContent=`${MON[view.m]} ${view.y}`;
+  const lead=(new Date(view.y,view.m,1).getDay()+6)%7, n=new Date(view.y,view.m+1,0).getDate();
+  let h='';for(let i=0;i<lead;i++)h+='<div class="d out"></div>';
+  for(let d=1;d<=n;d++){
+    const k=keyOf(view.y,view.m,d),v=days[k],i=info(v),wd=new Date(view.y,view.m,d).getDay();
+    let t='';
+    if(i.kind==='dienst')t=`<span class="t">${esc(v.anfang)}</span>`;
+    else if(i.kind!=='leer')t=`<span class="k">${esc(i.kind==='sonst'?String(i.label).slice(0,6):KIND[i.kind])}</span>`;
+    const dot=v&&v.notizen&&v.notizen.length?'<span class="dot"></span>':'';
+    const bar=i.kind!=='leer'?`<span class="bar k-${i.kind}"></span>`:'';
+    const lbl=`${d}. ${MON[view.m]}${i.kind==='dienst'?', Dienst '+v.anfang+' bis '+v.ende:i.kind!=='leer'?', '+(i.label||KIND[i.kind]):''}`;
+    h+=`<button type="button" class="d${k===TODAY?' today':''}${wd===0||wd===6?' weekend':''}" data-k="${k}" aria-label="${esc(lbl)}"><span class="n">${d}</span>${t}${dot}${bar}</button>`;
+  }
+  $('#days').innerHTML=h;
+  const st=monthStats(view.y,view.m);
+  const sv=$('#sumV');sv.textContent=st.cnt?sg(st.saldo):'±0:00';sv.className='big c '+cls(st.saldo);
+  $('#sumL').innerHTML=`<b>${MON[view.m]}: Plus/Minus</b>${st.cnt?`${st.cnt} Diensttag${st.cnt===1?'':'e'} · Monatsübersicht`:'Noch keine Dienste in diesem Monat'}`;
+}
+
+/* ---------- Tagesseite ---------- */
+const fLabel=f=>`Linie ${f.linie} · Kurs ${f.kurs}`;
+let urls=[];
+function renderDay(){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const [y,m,d]=sel.split('-').map(Number);const dt=new Date(y,m-1,d);
+  const v=days[sel]||{},i=info(days[sel]);
+  const fahrten=v.fahrten||[],wagen=v.wagen||[],notizen=v.notizen||[];
+  let h=`<div class="dhead"><div class="wdn">${dt.toLocaleDateString('de-DE',{weekday:'long'})}${sel===TODAY?' · heute':''}</div><div class="dt c">${d}. ${MON[m-1]} ${y}</div></div>`;
+  if(editing){$('#dBody').innerHTML=h+editForm(v);bindEdit();return}
+  if(i.kind==='dienst'){
+    h+=`<div class="disp">
+      <div class="times"><div><div class="tm c">${esc(v.anfang)}</div><div class="or">${esc(v.startort)}</div></div><div class="ar">→</div><div class="r"><div class="tm c">${esc(v.ende)}</div><div class="or">${esc(v.endort)}</div></div></div>
+      <div class="stats"><div class="st"><span>Dienstzeit</span><b>${hm(i.span)}</b></div><div class="st"><span>ohne Pause</span><b>${hm(i.dur)}</b></div><div class="st"><span>Plus/Minus</span><b class="${cls(i.saldo)}">${sg(i.saldo)}</b></div></div>
+      <div class="chips">${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Dienst <b>${esc(v.ist)}</b></span>`:''}</div></div>`;
+  }else if(i.kind!=='leer'){
+    h+=`<div class="disp"><div class="abw c" style="color:var(--${i.kind==='urlaub'?'url':i.kind==='krank'?'krk':'ink'})">${esc(i.label||KIND[i.kind])}</div><div style="color:#9fb0bf">${esc(KIND[i.kind])} · zählt nicht bei Plus/Minus</div>
+      <div class="chips">${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Ist <b>${esc(v.ist)}</b></span>`:''}</div></div>`;
+  }else{
+    h+=`<div class="disp"><div class="abw c" style="font-size:30px">Kein Dienst eingetragen</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
+  }
+  if(fahrten.length){
+    h+=`<div class="sec"><h3>Linie und Kurs</h3><div class="box">${fahrten.map(f=>`<div class="fr"><span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span><span class="ft">${esc(f.anfang)} – ${esc(f.ende)}</span><span class="fo">${esc(f.startort)} → ${esc(f.endort)}</span></div>`).join('')}</div></div>`;
+  }
+  h+=`<div class="sec"><h3>Wagen</h3><div class="box" style="padding:8px 14px 14px">
+    ${wagen.length?`<ul class="wl">${wagen.map((w,j)=>`<li><span class="nr">${esc(w.nr)}</span><span class="zu">${esc(w.zu||'')}</span><button type="button" class="x" data-wdel="${j}" aria-label="Wagen ${esc(w.nr)} löschen">×</button></li>`).join('')}</ul>`:'<div class="empty">Noch kein Wagen eingetragen.</div>'}
+    <div class="row"><input id="wIn" type="text" autocomplete="off" enterkeyhint="done" placeholder="Wagennummer" aria-label="Wagennummer">
+    ${fahrten.length?`<select id="wZu" aria-label="Zu Linie und Kurs"><option value="">Linie/Kurs</option>${fahrten.map((f,j)=>`<option value="${j}">${esc(f.linie)}/${esc(f.kurs)} · ${esc(f.anfang)}–${esc(f.ende)}</option>`).join('')}</select>`:''}
+    <button type="button" class="pri" id="wAdd">Eintragen</button></div>
+    <p class="err" id="wErr"></p>
+    <p class="hint">Per Sprache: ins Feld tippen, dann das Mikrofon der iPhone-Tastatur nutzen, z.&nbsp;B. „3 2 1 4“.</p></div></div>`;
+  h+=`<div class="sec"><h3>Besonderheiten</h3><div class="box" style="padding:4px 14px 14px">
+    ${notizen.length?notizen.map((n,j)=>`<div class="nt"><div class="nh"><span class="nz">${esc(n.zeit)}</span><span style="flex:1"></span><button type="button" class="x" data-ndel="${j}" aria-label="Eintrag löschen">×</button></div>${n.text?`<p>${esc(n.text)}</p>`:''}${(n.fotos||[]).length?`<div class="ph">${n.fotos.map(id=>`<button type="button" data-ph="${esc(id)}" data-n="${j}" aria-label="Foto ansehen"><img alt="" data-src="${esc(id)}"></button>`).join('')}</div>`:''}</div>`).join(''):'<div class="empty">Keine Besonderheiten. Hier kannst du z.&nbsp;B. eine Störung, einen Defekt oder einen Unfall festhalten.</div>'}
+    <div class="nf" style="margin-top:10px"><textarea id="nIn" placeholder="Was ist passiert?" aria-label="Besonderheit"></textarea>
+    <div class="row"><input id="nZeit" type="time" aria-label="Uhrzeit" style="flex:0 1 130px"><button type="button" id="nPh">Foto hinzufügen</button><button type="button" class="pri" id="nAdd">Speichern</button></div>
+    <input type="file" id="nFile" accept="image/*" multiple hidden>
+    <div class="ph" id="nPrev"></div><p class="err" id="nErr"></p></div></div></div>`;
+  h+=`<div class="sec"><div class="acts"><button type="button" id="edit">Tag bearbeiten</button>${days[sel]?'<button type="button" id="clr">Tag leeren</button>':''}</div></div>`;
+  $('#dBody').innerHTML=h;
+  // Fotos laden
+  document.querySelectorAll('#dBody img[data-src]').forEach(async img=>{const b=await getPhoto(img.dataset.src);if(b){const u=URL.createObjectURL(b);urls.push(u);img.src=u}});
+  bindDay(fahrten);
+}
+const WORDS={null:'0',eins:'1',ein:'1',eine:'1',zwei:'2',zwo:'2',drei:'3',vier:'4',fünf:'5',fuenf:'5',sechs:'6',sieben:'7',acht:'8',neun:'9'};
+function parseWagen(s){const t=String(s||'').toLowerCase().replace(/[a-zäöüß]+/g,w=>WORDS[w]??' ');const dg=t.replace(/\D/g,'');return /^\d{4}$/.test(dg)?dg:null}
+let newPhotos=[];
+function bindDay(fahrten){
+  const wIn=$('#wIn');
+  const add=()=>{
+    const nr=parseWagen(wIn.value);if(!nr){$('#wErr').textContent='Bitte genau 4 Ziffern eingeben.';return}
+    const zs=$('#wZu'),zi=zs&&zs.value!==''?Number(zs.value):-1;
+    const v=clone(days[sel]);v.wagen=[...(v.wagen||[]),{nr,zu:zi>=0&&fahrten[zi]?fLabel(fahrten[zi]):''}];put(sel,v);
+  };
+  $('#wAdd').onclick=add;wIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};wIn.oninput=()=>{$('#wErr').textContent=''};
+  document.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{const v=clone(days[sel]);v.wagen.splice(Number(b.dataset.wdel),1);put(sel,v)});
+  // Besonderheiten
+  newPhotos=[];const nz=$('#nZeit');nz.value=`${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+  $('#nPh').onclick=()=>$('#nFile').click();
+  $('#nFile').onchange=async e=>{
+    const fs=[...e.target.files];e.target.value='';
+    for(const f of fs){try{newPhotos.push(await shrink(f))}catch(err){$('#nErr').textContent='Ein Foto konnte nicht gelesen werden.'}}
+    $('#nPrev').innerHTML=newPhotos.map(b=>{const u=URL.createObjectURL(b);urls.push(u);return `<button type="button" tabindex="-1" aria-hidden="true"><img src="${u}" alt=""></button>`}).join('');
+  };
+  $('#nAdd').onclick=async()=>{
+    const text=$('#nIn').value.trim();
+    if(!text&&!newPhotos.length){$('#nErr').textContent='Schreib etwas oder füg ein Foto hinzu.';return}
+    const ids=[];for(const b of newPhotos){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await putPhoto(id,b);ids.push(id)}
+    const v=clone(days[sel]);v.notizen=[...(v.notizen||[]),{zeit:nz.value||'',text,fotos:ids}];newPhotos=[];put(sel,v);
+  };
+  document.querySelectorAll('[data-ndel]').forEach(b=>b.onclick=()=>{
+    if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Löschen?';b.style.fontSize='14px';return}
+    const v=clone(days[sel]);const [n]=v.notizen.splice(Number(b.dataset.ndel),1);(n.fotos||[]).forEach(delPhoto);put(sel,v);
+  });
+  document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>openLb(b.dataset.ph,Number(b.dataset.n)));
+  $('#edit').onclick=()=>{editing=true;renderDay()};
+  const clr=$('#clr');if(clr)clr.onclick=()=>{
+    if(!clr.dataset.sure){clr.dataset.sure='1';clr.textContent='Wirklich alles löschen?';return}
+    const v=days[sel];(v.notizen||[]).forEach(n=>(n.fotos||[]).forEach(delPhoto));put(sel,null);
+  };
+}
+function shrink(file){
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();
+    img.onload=()=>{const M=1600,r=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('x')),'image/jpeg',.85)};
+    img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('x'))};img.src=u});
+}
+let lbCur=null;
+async function openLb(id,n){const b=await getPhoto(id);if(!b)return;const u=URL.createObjectURL(b);urls.push(u);$('#lbImg').src=u;lbCur={id,n};$('#lbDel').textContent='Foto löschen';delete $('#lbDel').dataset.sure;$('#lb').hidden=false}
+$('#lbX').onclick=()=>{$('#lb').hidden=true};
+$('#lbDel').onclick=()=>{
+  const b=$('#lbDel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}
+  const v=clone(days[sel]);const n=v.notizen&&v.notizen[lbCur.n];if(n){n.fotos=(n.fotos||[]).filter(x=>x!==lbCur.id)}
+  delPhoto(lbCur.id);$('#lb').hidden=true;put(sel,v);
+};
+
+/* ---------- Tag bearbeiten ---------- */
+function editForm(v){
+  const fl=(v.fahrten||[]).map(f=>[f.linie,f.kurs,f.anfang,f.startort,f.ende,f.endort].join(' ')).join('\n');
+  const inp=(id,l,val,ph)=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}" autocomplete="off" autocapitalize="off"></div>`;
+  return `<div class="sec" style="margin-top:0"><h3>Schnell eintragen</h3><div class="quick"><button type="button" data-q="frn">Frei</button><button type="button" data-q="url">Urlaub</button><button type="button" data-q="krb">Krank</button></div></div>
+  <form id="edf" class="sec"><h3>Dienst</h3><div class="box"><div class="ed">
+  ${inp('ePlan','Plan',v.plan,'z. B. -T1- oder url')}${inp('eIst','Ist (Dienstnummer)',v.ist,'z. B. 807609')}
+  ${inp('eAnf','Anfang',v.anfang,'05:51')}${inp('eSo','Ort (Start)',v.startort,'H')}
+  ${inp('eEnd','Ende',v.ende,'13:41')}${inp('eEo','Ort (Ende)',v.endort,'HHO04')}
+  <div class="full"><label for="eF">Linie Kurs Anfang Ort Ende Ort – eine Zeile pro Fahrt</label><textarea id="eF" placeholder="76 9 05:51 H 06:28 HAZ01" autocapitalize="off">${esc(fl)}</textarea></div>
+  </div></div><p class="err" id="eErr"></p>
+  <div class="acts"><button class="pri" type="submit">Speichern</button><button type="button" id="eCan">Abbrechen</button></div></form>`;
+}
+function bindEdit(){
+  $('#eCan').onclick=()=>{editing=false;renderDay()};
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const v=clone(days[sel]);Object.assign(v,{plan:b.dataset.q,ist:b.dataset.q,anfang:'',startort:'',ende:'',endort:'',fahrten:[]});editing=false;put(sel,v)});
+  $('#edf').onsubmit=e=>{
+    e.preventDefault();const val=id=>$(id).value.trim();const fahrten=[];
+    for(const r of $('#eF').value.split('\n').map(l=>l.trim()).filter(Boolean)){const p=r.split(/\s+/);if(p.length!==6){$('#eErr').textContent=`Diese Zeile braucht 6 Angaben: „${r}“`;return}fahrten.push({linie:p[0],kurs:p[1],anfang:p[2],startort:p[3],ende:p[4],endort:p[5]})}
+    for(const [id,l] of [['#eAnf','Anfang'],['#eEnd','Ende']]){const x=val(id);if(x&&!isT(x)){$('#eErr').textContent=`${l} bitte als Uhrzeit, z. B. 05:51.`;return}}
+    const v=clone(days[sel]);Object.assign(v,{plan:val('#ePlan'),ist:val('#eIst'),anfang:val('#eAnf'),startort:val('#eSo'),ende:val('#eEnd'),endort:val('#eEo'),fahrten});
+    editing=false;put(sel,v);
+  };
+}
+
+/* ---------- Monatsübersicht ---------- */
+function renderSum(){
+  const {y,m}=sumView,n=new Date(y,m+1,0).getDate(),st=monthStats(y,m);
+  let rows='';
+  for(let d=1;d<=n;d++){
+    const k=keyOf(y,m,d),v=days[k],i=info(v);if(i.kind==='leer')continue;
+    const wd=WDS[new Date(y,m,d).getDay()];
+    if(i.kind==='dienst')rows+=`<li data-k="${k}"><span class="dd">${pad(d)}.<small>${wd}</small></span><span class="mid">${esc(v.anfang)}–${esc(v.ende)} · ${hm(i.dur)}<span>Dienst ${esc(v.ist||'–')}${v.plan?' · Plan '+esc(v.plan):''}</span></span><span class="sv ${cls(i.saldo)}">${sg(i.saldo)}</span></li>`;
+    else rows+=`<li class="off" data-k="${k}"><span class="dd">${pad(d)}.<small>${wd}</small></span><span class="mid">${esc(i.label||KIND[i.kind])}<span>zählt nicht</span></span><span class="sv mute">–</span></li>`;
+  }
+  const cnt=Object.entries(st.k).filter(([,c])=>c).map(([k,c])=>`<span>${c}× ${KIND[k]}</span>`).join('');
+  $('#sBody').innerHTML=`<div class="tot"><div class="lab">${MON[m]} ${y}</div><div class="big c ${cls(st.saldo)}">${st.cnt?sg(st.saldo):'±0:00'}</div><div class="lab">${st.cnt} Diensttag${st.cnt===1?'':'e'} · Soll ${hm(S.soll)} · Pause ${S.pause} Min.</div>${cnt?`<div class="counts"><span>${st.cnt}× Dienst</span>${cnt}</div>`:''}</div>
+  <div class="sec"><div class="box">${rows?`<ul class="tl">${rows}<li class="foot"><span class="dd">Summe</span><span class="mid">${st.cnt} Diensttage</span><span class="sv ${cls(st.saldo)}">${st.cnt?sg(st.saldo):'±0:00'}</span></li></ul>`:'<div class="empty">Für diesen Monat ist noch nichts eingetragen.</div>'}</div></div>
+  ${rows?'<div class="acts"><button type="button" id="sCopy">Übersicht als Text kopieren</button></div><p class="small mute" id="sMsg" style="text-align:center"></p>':''}`;
+  document.querySelectorAll('#sBody li[data-k]').forEach(li=>li.onclick=()=>openDay(li.dataset.k));
+  const cp=$('#sCopy');if(cp)cp.onclick=async()=>{
+    let t=`Dienste ${MON[m]} ${y}\n`;
+    for(let d=1;d<=n;d++){const k=keyOf(y,m,d),v=days[k],i=info(v);if(i.kind==='dienst')t+=`${pad(d)}.${pad(m+1)}. ${v.ist||''} ${v.anfang}-${v.ende} ${hm(i.dur)} ${sg(i.saldo)}\n`;else if(i.kind!=='leer')t+=`${pad(d)}.${pad(m+1)}. ${i.label||KIND[i.kind]}\n`}
+    t+=`Summe: ${sg(st.saldo)} (${st.cnt} Diensttage)`;
+    try{await navigator.clipboard.writeText(t);$('#sMsg').textContent='Kopiert.'}catch(e){$('#sMsg').textContent='Kopieren ging hier nicht.'}
+  };
+}
+
+/* ---------- Dienstplan einlesen ---------- */
+$('#bImp').onclick=()=>$('#fPdf').click();
+$('#fPdf').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  const all={};let mon=null,yr=null;
+  try{
+    for(const f of fs){
+      const r=await parseDienstplanPdf(await f.arrayBuffer());
+      if(r.monat!=null&&mon==null){mon=r.monat;yr=r.jahr}
+      r.tage.forEach(t=>{all[t.tag]=t});
+    }
+  }catch(err){note('Diese Datei konnte nicht gelesen werden. Speichere den Dienstplan in Safari über „Teilen → In Dateien sichern“ und wähle dann diese PDF.');return}
+  const list=Object.values(all).sort((a,b)=>a.tag-b.tag);
+  if(!list.length){note('In der PDF wurden keine Dienste gefunden.');return}
+  note('');pending={m:mon??view.m,y:yr??view.y,list};renderImp();show('vImp');
+};
+function renderImp(){
+  const p=pending,yrs=[p.y-1,p.y,p.y+1];
+  $('#iBody').innerHTML=`<p class="small mute" style="margin:0 0 10px">${p.list.length} Tage gefunden. Wagen und Besonderheiten bleiben beim Übernehmen erhalten.</p>
+  <div class="row" style="margin:0 0 12px"><select id="iM" aria-label="Monat">${MON.map((n,i)=>`<option value="${i}"${i===p.m?' selected':''}>${n}</option>`).join('')}</select><select id="iY" aria-label="Jahr">${yrs.map(y=>`<option${y===p.y?' selected':''}>${y}</option>`).join('')}</select></div>
+  <ul class="rvl">${p.list.map((t,j)=>{
+    const k=keyOf(p.y,p.m,t.tag),ex=days[k]&&(days[k].ist||days[k].plan);
+    const i=info(t),body=i.kind==='dienst'?`${esc(t.anfang)} ${esc(t.startort)} – ${esc(t.ende)} ${esc(t.endort)}`:esc(i.label||KIND[i.kind]);
+    const sub=`Plan ${esc(t.plan)} · Ist ${esc(t.ist)}${t.fahrten.length?' · '+t.fahrten.map(f=>esc(f.linie+'/'+f.kurs)).join(', '):''}`;
+    return `<li><label><input type="checkbox" data-i="${j}" checked><span class="dt">${pad(t.tag)}.</span><span><span>${body}</span>${i.kind==='dienst'?` <b class="${cls(i.saldo)}">${sg(i.saldo)}</b>`:''}<br><span class="x2">${sub}</span>${ex?'<br><span class="ov">ersetzt den bisherigen Dienst</span>':''}</span></label></li>`;
+  }).join('')}</ul>
+  <div class="stick"><button type="button" class="pri" id="iOk">In Kalender übernehmen</button></div>`;
+  $('#iM').onchange=e=>{p.m=Number(e.target.value);renderImp()};
+  $('#iY').onchange=e=>{p.y=Number(e.target.value);renderImp()};
+  $('#iOk').onclick=()=>{
+    const on=[...document.querySelectorAll('#iBody [data-i]')].filter(c=>c.checked).map(c=>p.list[Number(c.dataset.i)]);
+    for(const t of on){const k=keyOf(p.y,p.m,t.tag),old=days[k]||{};days[k]={...old,plan:t.plan,ist:t.ist,anfang:t.anfang,startort:t.startort,ende:t.ende,endort:t.endort,fahrten:t.fahrten}}
+    saveAll();view={y:p.y,m:p.m};pending=null;renderCal();show('vCal');note(`${on.length} Tage übernommen.`);
+  };
+}
+
+/* ---------- Einstellungen & Sicherung ---------- */
+function openSet(){$('#sSoll').value=hm(S.soll);$('#sPause').value=String(S.pause);$('#sErr').textContent='';$('#bErr').textContent='';$('#bMsg').textContent='';show('vSet')}
+$('#sSave').onclick=()=>{
+  const m=/^(\d{1,2}):(\d{2})$/.exec($('#sSoll').value.trim()),p=$('#sPause').value.trim();
+  if(!m||Number(m[2])>59){$('#sErr').textContent='Soll bitte als h:mm, z. B. 7:48.';return}
+  if(!/^\d{1,3}$/.test(p)){$('#sErr').textContent='Pause bitte in Minuten, z. B. 30.';return}
+  S={soll:Number(m[1])*60+Number(m[2]),pause:Number(p)};saveAll();renderCal();$('#sErr').textContent='';$('#bMsg').textContent='Gespeichert.';
+};
+const b2d=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+$('#bExp').onclick=async()=>{
+  $('#bErr').textContent='';$('#bMsg').textContent='Sicherung wird erstellt …';
+  try{
+    const ids=new Set();Object.values(days).forEach(v=>(v.notizen||[]).forEach(n=>(n.fotos||[]).forEach(id=>ids.add(id))));
+    const fotos={};for(const id of ids){const b=await getPhoto(id);if(b)fotos[id]=await b2d(b)}
+    const blob=new Blob([JSON.stringify({app:'dienstkalender',version:1,erstellt:new Date().toISOString(),einstellungen:S,tage:days,fotos})],{type:'application/json'});
+    const name=`Dienstkalender-Sicherung-${TODAY}.json`;const file=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});$('#bMsg').textContent='Fertig. Wähle „In Dateien sichern“, falls noch nicht geschehen.';return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $('#bMsg').textContent='Die Sicherung wurde heruntergeladen.';
+  }catch(e){if(e&&e.name==='AbortError'){$('#bMsg').textContent='';return}$('#bMsg').textContent='';$('#bErr').textContent='Die Sicherung ging hier nicht. In der App auf dem Home-Bildschirm funktioniert sie.'}
+};
+$('#bRes').onclick=()=>$('#fRes').click();
+const d2b=u=>{const [h,b]=u.split(',');const mt=(/data:([^;]+)/.exec(h)||[])[1]||'image/jpeg';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mt})};
+let resData=null;
+$('#fRes').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;$('#bErr').textContent='';$('#bMsg').textContent='';
+  try{const d=JSON.parse(await f.text());if(d.app!=='dienstkalender'||typeof d.tage!=='object'||!d.tage)throw 0;resData=d}
+  catch(err){$('#bErr').textContent='Das ist keine gültige Sicherung dieser App.';return}
+  const n=Object.keys(resData.tage).length;
+  $('#bMsg').innerHTML=`Sicherung vom ${esc(String(resData.erstellt||'').slice(0,10))} mit ${n} Tagen. Sie ersetzt alle Daten auf diesem Handy.<div class="acts"><button type="button" class="pri" id="bResOk">Jetzt ersetzen</button><button type="button" id="bResNo">Abbrechen</button></div>`;
+  $('#bResNo').onclick=()=>{resData=null;$('#bMsg').textContent=''};
+  $('#bResOk').onclick=async()=>{
+    const d=resData;resData=null;
+    try{
+      for(const [id,url] of Object.entries(d.fotos||{}))await putPhoto(id,d2b(String(url)));
+      days=d.tage;if(d.einstellungen&&Number.isFinite(d.einstellungen.soll)&&Number.isFinite(d.einstellungen.pause))S=d.einstellungen;
+      await saveAll();renderCal();$('#bMsg').textContent='Sicherung geladen.';
+    }catch(err){$('#bMsg').textContent='';$('#bErr').textContent='Beim Laden ist ein Fehler aufgetreten.'}
+  };
+};
+
+/* ---------- Bedienung ---------- */
+function openDay(k){sel=k;editing=false;renderDay();show('vDay')}
+function shiftDay(n){const [y,m,d]=sel.split('-').map(Number);const t=new Date(y,m-1,d+n);sel=keyOf(t.getFullYear(),t.getMonth(),t.getDate());editing=false;view={y:t.getFullYear(),m:t.getMonth()};renderCal();renderDay();$('#vDay').scrollTop=0}
+$('#days').onclick=e=>{const b=e.target.closest('[data-k]');if(b)openDay(b.dataset.k)};
+$('#prev').onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderCal()};
+$('#next').onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderCal()};
+$('#today').onclick=()=>{view={y:now.getFullYear(),m:now.getMonth()};renderCal()};
+$('#bSum').onclick=()=>{sumView={...view};renderSum();show('vSum')};
+$('#sPrev').onclick=()=>{sumView.m--;if(sumView.m<0){sumView.m=11;sumView.y--}renderSum()};
+$('#sNext').onclick=()=>{sumView.m++;if(sumView.m>11){sumView.m=0;sumView.y++}renderSum()};
+$('#bSet').onclick=openSet;
+$('#dBack').onclick=()=>{editing=false;renderCal();show('vCal')};
+$('#sBack').onclick=()=>show('vCal');
+$('#eBack').onclick=()=>show('vCal');
+$('#iBack').onclick=()=>{pending=null;show('vCal')};
+$('#dPrev').onclick=()=>shiftDay(-1);
+$('#dNext').onclick=()=>shiftDay(1);
+// Wischen: vom linken Rand = zurück, sonst Tag vor/zurück
+let tx0=null;
+$('#vDay').addEventListener('touchstart',e=>{const t=e.touches[0];const tag=e.target.tagName;tx0=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')?null:{x:t.clientX,y:t.clientY}},{passive:true});
+$('#vDay').addEventListener('touchend',e=>{
+  if(!tx0||editing)return;const t=e.changedTouches[0],dx=t.clientX-tx0.x,dy=t.clientY-tx0.y;
+  if(Math.abs(dx)>70&&Math.abs(dy)<45){if(dx>0&&tx0.x<30){renderCal();show('vCal')}else shiftDay(dx>0?-1:1)}
+  tx0=null;
+},{passive:true});
+
+(async()=>{await loadAll();renderCal()})();
+renderCal();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
