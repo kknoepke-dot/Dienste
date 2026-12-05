@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dienste">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="kasi-icon-180.png">
+<link rel="icon" href="kasi-icon-192.png">
 <title>Mein Dienstkalender</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -229,6 +229,16 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .exs select{flex:1 1 140px}
 .exr{background:var(--bg2);border-radius:14px;padding:12px 14px;margin-top:10px}
 .exr:empty{display:none}
+.ml{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ml button{min-height:60px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;border-radius:12px;background:var(--bg2)}
+.ml button b{font-weight:600;font-size:15px}
+.ml button span{font-size:12px;color:var(--mute)}
+.ml button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ml button[aria-pressed=true] span{color:#e6f0ff}
+.ml button:disabled{opacity:.35}
+.step{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+.step .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.step p{margin:2px 0 0;font-size:15px}
 </style>
 <div class="in">
   <div class="top"><h1 class="c">Einlesen</h1></div>
@@ -241,10 +251,11 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     <input type="file" id="fYear" accept="application/json,.json,text/plain" hidden>
   </div>
   <div class="sec"><h3>In den iPhone-Kalender übertragen</h3><div class="box" style="padding:14px">
-    <p class="small" style="margin:0">Dienste mit Uhrzeit, alle Kürzel (Frei, Urlaub, Jahresübersicht …) als ganztägige Termine.</p>
-    <div class="exs"><select id="xFrom" aria-label="Von Monat"></select><select id="xTo" aria-label="Bis Monat"></select></div>
-    <label class="small" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="xAll" style="width:22px;min-height:22px;flex:none;accent-color:var(--acc)"> Auch schon übertragene noch einmal mitnehmen</label>
-    <div class="acts" style="margin-top:6px"><button type="button" class="pri" id="bIcs">Kalenderdatei erstellen</button></div>
+    <p class="small" style="margin:0 0 10px">1. Monat antippen (auch mehrere) · 2. „Kalenderdatei erstellen“. Dienste kommen mit Uhrzeit, alle Kürzel ganztägig.</p>
+    <div class="ml" id="xMonths"></div>
+    <label class="small" style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px"><input type="checkbox" id="xAll" style="width:22px;min-height:22px;flex:none;accent-color:var(--acc)"> Auch schon übertragene noch einmal mitnehmen</label>
+    <p class="small" id="xSum" style="margin:4px 0 0;font-weight:600"></p>
+    <div class="acts" style="margin-top:8px"><button type="button" class="pri" id="bIcs" disabled>Kalenderdatei erstellen</button></div>
     <div class="exr" id="xRes"></div>
   </div></div>
 </div>
@@ -716,13 +727,29 @@ try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch((
 async function dlSave(name,blob){await DL.save({filename:name,data:blob})}
 
 /* ---------- Kalender-Export (.ics) ---------- */
-function renderLoad(){
-  const opts=[];const base=new Date(view.y,view.m-12,1);
-  for(let i=0;i<36;i++){const t=new Date(base.getFullYear(),base.getMonth()+i,1);opts.push([t.getFullYear(),t.getMonth()])}
-  const o=(sy,sm)=>opts.map(([y,m])=>`<option value="${y}-${m}"${y===sy&&m===sm?' selected':''}>${MON[m].slice(0,3)}. ${y}</option>`).join('');
-  if(!$('#xFrom').dataset.set){$('#xFrom').innerHTML=o(view.y,view.m);$('#xTo').innerHTML=o(view.y,view.m);$('#xFrom').dataset.set='1'}
+let xSel=new Set();
+function evsFor(y,m,all){
+  const n=new Date(y,m+1,0).getDate(),out=[];let skip=0;
+  for(let d=1;d<=n;d++){const k=keyOf(y,m,d),ev=eventOf(k,days[k]);if(!ev)continue;
+    const sig=[ev.title,ev.start,ev.end,ev.loc].join('|');
+    if(!all&&EXP[k]&&EXP[k].sig===sig){skip++;continue}
+    out.push({k,ev,sig,seq:EXP[k]?(EXP[k].seq||0)+1:0})}
+  return{evs:out,skip};
 }
-const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function renderLoad(){
+  const all=$('#xAll').checked;const list=[];const base=new Date(now.getFullYear(),now.getMonth()-2,1);
+  for(let i=0;i<15;i++){const t=new Date(base.getFullYear(),base.getMonth()+i,1);list.push([t.getFullYear(),t.getMonth()])}
+  $('#xMonths').innerHTML=list.map(([y,m])=>{const id=`${y}-${m}`,r=evsFor(y,m,all),tot=r.evs.length+r.skip;
+    const sub=!tot?'leer':r.evs.length?`${r.evs.length} neu`:'alles drin';
+    return `<button type="button" data-xm="${id}" aria-pressed="${xSel.has(id)}"${!r.evs.length&&!xSel.has(id)?' disabled':''}><b>${MON[m].slice(0,3)}. ${String(y).slice(2)}</b><span>${sub}</span></button>`}).join('');
+  document.querySelectorAll('[data-xm]').forEach(b=>b.onclick=()=>{const id=b.dataset.xm;xSel.has(id)?xSel.delete(id):xSel.add(id);$('#xRes').innerHTML='';renderLoad()});
+  const sel=[...xSel].map(id=>id.split('-').map(Number)).sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  let cnt=0;sel.forEach(([y,m])=>cnt+=evsFor(y,m,all).evs.length);
+  $('#xSum').textContent=sel.length?`Ausgewählt: ${sel.map(([y,m])=>MON[m]+' '+y).join(', ')} · ${cnt} Termine`:'Noch kein Monat ausgewählt.';
+  $('#bIcs').disabled=!cnt;
+}
+$('#xAll').onchange=()=>{$('#xRes').innerHTML='';renderLoad()};
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 function fold(l){const out=[];let cur='';for(const ch of l){if(new TextEncoder().encode(cur+ch).length>73){out.push(cur);cur=' '+ch}else cur+=ch}out.push(cur);return out.join('\r\n')}
 const dstr=k=>k.replace(/-/g,'');
 function nextDay(k){const [y,m,d]=k.split('-').map(Number);const t=new Date(y,m-1,d+1);return keyOf(t.getFullYear(),t.getMonth(),t.getDate())}
@@ -743,19 +770,11 @@ function eventOf(k,v){
 }
 let icsPending=null;
 $('#bIcs').onclick=()=>{
-  const [fy,fm]=$('#xFrom').value.split('-').map(Number),[ty,tm]=$('#xTo').value.split('-').map(Number);
-  const from=new Date(fy,fm,1),to=new Date(ty,tm+1,0);
-  if(to<from){$('#xRes').textContent='„Bis“ liegt vor „Von“.';return}
-  const all=$('#xAll').checked,evs=[];let skip=0;
-  for(let t=new Date(from);t<=to;t.setDate(t.getDate()+1)){
-    const k=keyOf(t.getFullYear(),t.getMonth(),t.getDate()),ev=eventOf(k,days[k]);if(!ev)continue;
-    const sig=[ev.title,ev.start,ev.end,ev.loc].join('|');
-    if(!all&&EXP[k]&&EXP[k].sig===sig){skip++;continue}
-    evs.push({k,ev,sig,seq:EXP[k]?(EXP[k].seq||0)+1:0});
-  }
-  if(!evs.length){$('#xRes').innerHTML=`Nichts Neues zu übertragen${skip?` (${skip} Einträge sind schon im Kalender)`:''}. Setz den Haken oben, um alles noch einmal zu übertragen.`;return}
-  const now=new Date(),stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//by Kasi//Dienstkalender//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Dienste'];
+  const all=$('#xAll').checked;const sel=[...xSel].map(id=>id.split('-').map(Number)).sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  const evs=[];sel.forEach(([y,m])=>evs.push(...evsFor(y,m,all).evs));
+  if(!evs.length)return;
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//by Kasi//Dienstkalender//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
   for(const {k,ev,seq} of evs){
     L.push('BEGIN:VEVENT',`UID:${k}@dienstkalender-kasi`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,ev.start,ev.end,fold('SUMMARY:'+icsEsc(ev.title)));
     if(ev.loc&&ev.loc!==' → ')L.push(fold('LOCATION:'+icsEsc(ev.loc)));
@@ -764,28 +783,28 @@ $('#bIcs').onclick=()=>{
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');
-  const blob=new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'});
-  const name=`Dienste-${MON[fm]}-${fy}${fy!==ty||fm!==tm?`-bis-${MON[tm]}-${ty}`:''}.ics`;
-  icsPending={evs,blob,name,url:URL.createObjectURL(blob)};
+  const text=L.join('\r\n')+'\r\n';
+  const blob=new Blob([text],{type:'text/calendar'});
+  const name=`Dienste-${sel.map(([y,m])=>MON[m]+'-'+y).join('-')}.ics`.replace(/ä/g,'ae');
+  icsPending={evs,blob,name,text};
   const nd=evs.filter(x=>!x.ev.start.includes('VALUE=DATE')).length;
-  $('#xRes').innerHTML=`<b>${evs.length} Termine bereit</b><br><span class="small mute">${nd} Dienste mit Uhrzeit, ${evs.length-nd} ganztägig${skip?` · ${skip} schon übertragen, ausgelassen`:''}</span>
-   <div class="acts"><a class="pri" id="xOpen" href="${icsPending.url}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;text-decoration:none;flex:1 1 140px">Zum Kalender hinzufügen</a><button type="button" id="xShare">Als Datei teilen</button></div>
-   <p class="hint">Im Kalender auf „Alle hinzufügen“ tippen und den Kalender wählen. Klappt der erste Knopf nicht: „Als Datei teilen“ → „In Dateien sichern“, dann die Datei in „Dateien“ antippen.</p>`;
-  $('#xOpen').onclick=async e=>{
-    if(!DL){markExp();return}
-    e.preventDefault();
-    try{await dlSave(icsPending.name,icsPending.blob);markExp()}
-    catch(err){if(err&&err.code!=='declined')$('#xRes').insertAdjacentHTML('beforeend','<p class="err">Speichern ging hier nicht.</p>')}
+  $('#xRes').innerHTML=`<b>${evs.length} Termine bereit</b> <span class="small mute">(${nd} mit Uhrzeit, ${evs.length-nd} ganztägig)</span>
+   <div class="step"><span class="no">A</span><div><b>Direkt in den Kalender</b><p>Antippen, dann im Kalender „Alle hinzufügen“ und den Kalender wählen.</p><div class="acts" style="margin-top:8px"><button type="button" class="pri" id="xOpen">Im Kalender öffnen</button></div></div></div>
+   <div class="step"><span class="no">B</span><div><b>Klappt A nicht: per Mail an dich</b><p>Antippen → „Mail“ → an deine eigene Adresse senden. Dann die Mail öffnen, auf die Datei im Anhang tippen → „Alle hinzufügen“.</p><div class="acts" style="margin-top:8px"><button type="button" id="xShare">Datei teilen / mailen</button></div></div></div>
+   <div class="step"><span class="no">✓</span><div><b>Sind die Termine im Kalender?</b><p>Erst dann merkt sich die App, was schon übertragen ist.</p><div class="acts" style="margin-top:8px"><button type="button" id="xDone">Ja, sind drin</button></div></div></div>`;
+  $('#xOpen').onclick=async()=>{
+    if(DL){try{await dlSave(icsPending.name,icsPending.blob)}catch(err){if(err&&err.code!=='declined')$('#xRes').insertAdjacentHTML('beforeend','<p class="err">Öffnen ging hier nicht. Nimm Weg B.</p>')}return}
+    location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsPending.text);
   };
   $('#xShare').onclick=async()=>{
     const file=new File([icsPending.blob],icsPending.name,{type:'text/calendar'});
     try{
-      if(DL){await dlSave(icsPending.name,icsPending.blob);markExp();return}
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:icsPending.name})}
-      else{const a=document.createElement('a');a.href=icsPending.url;a.download=icsPending.name;document.body.appendChild(a);a.click();a.remove()}
-      markExp();
-    }catch(err){if(!(err&&err.name==='AbortError'))$('#xRes').insertAdjacentHTML('beforeend','<p class="err">Teilen ging hier nicht. In der App auf dem Home-Bildschirm funktioniert es.</p>')}
+      if(DL){await dlSave(icsPending.name,icsPending.blob);return}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Dienste für den Kalender'});return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(icsPending.blob);a.download=icsPending.name;document.body.appendChild(a);a.click();a.remove();
+    }catch(err){if(!(err&&(err.name==='AbortError'||err.code==='declined')))$('#xRes').insertAdjacentHTML('beforeend','<p class="err">Teilen ging hier nicht.</p>')}
   };
+  $('#xDone').onclick=()=>{markExp();xSel.clear();$('#xRes').innerHTML='<p style="margin:0">Gemerkt. Beim nächsten Mal kommen nur neue oder geänderte Einträge.</p>';renderLoad()};
 };
 function markExp(){if(!icsPending)return;for(const {k,sig,seq} of icsPending.evs)EXP[k]={sig,seq};saveAll()}
 
