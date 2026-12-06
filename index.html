@@ -166,6 +166,20 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .kp span{display:block;font-size:12px;color:var(--mute)}
 .kp b{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;line-height:1.1}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.tiles button::after{content:"›";position:absolute;top:8px;right:10px;color:var(--mute);font-size:18px}
+.tiles span.l{font-size:12px;color:var(--mute);font-weight:600;padding-right:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles b{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles span.s{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.dl li:last-child{border-bottom:0}
+.dl .dd{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:19px;line-height:1.05;min-width:3.4em}
+.dl .dd small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.dl .tx{flex:1;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.dl .tx .m{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.dl img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
 </style>
 <div class="in">
   <div class="top"><h1 class="c">Statistik</h1></div>
@@ -174,6 +188,16 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
   <div class="carnav"><button type="button" class="icon ghost" id="cvPrev" aria-label="Zurück">‹</button><span>Wischen zum Wechseln · Antippen für die Tage</span><button type="button" class="icon ghost" id="cvNext" aria-label="Weiter">›</button></div>
   <div id="stDays"></div>
   <div id="stBody"></div>
+</div>
+</section>
+
+<!-- ===== Statistik-Detail ===== -->
+<section class="view sub" id="vStatD" aria-hidden="true">
+<div class="in">
+  <div class="top"><button type="button" class="back" id="sdBack">‹ Statistik</button><span style="flex:1"></span></div>
+  <h1 class="c" id="sdT" style="font-size:30px;margin:0;line-height:1.1"></h1>
+  <p class="small mute" id="sdS" style="margin:2px 0 0"></p>
+  <div id="sdBody"></div>
 </div>
 </section>
 
@@ -203,14 +227,14 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     <details><summary><span class="q">2</span>Wie lese ich meinen Monatsplan ein?</summary><div class="a"><ol><li>Den Dienstplan in Safari öffnen.</li><li>Auf „Teilen“ tippen, dann „In Dateien sichern“.</li><li>In der App: Betriebshof → Einlesen &amp; Übertragen → „Monatsplan einlesen“ → die PDF wählen. Seite 1 und 2 kannst du zusammen auswählen.</li><li>Prüfen und „In Kalender übernehmen“ tippen.</li></ol><p>Übernommen werden Plan, Dienstnummer, Anfang und Ende mit Ort sowie jede Fahrt mit Linie und Kurs, zeichengenau wie im Plan. Liest du einen Plan neu ein, bleiben Wagen, Besonderheiten, Überstunden und Fundsachen erhalten.</p></div></details>
     <details><summary><span class="q">3</span>Wie lese ich die Jahresübersicht ein?</summary><div class="a"><p>Mit einer Jahresübersicht-Datei (z.&nbsp;B. „Jahresuebersicht-2027.json“): Betriebshof → Einlesen &amp; Übertragen → „Jahresübersicht einlesen“ → Datei wählen → übernehmen.</p><p>Im Kalender stehen dann die Kürzel wie -F4- oder 1748 als „geplant“, frn als „Frei“, Feiertage in Rot. Sobald der Monatsplan da ist, ersetzt er die Kürzel durch die echten Dienstzeiten.</p><p>Ohne Datei: „Kürzel von Hand eintragen“. Kürzel wählen, dann die Tage antippen.</p></div></details>
     <details><summary><span class="q">4</span>Wie trage ich Wagennummern ein?</summary><div class="a"><p>Tag im Kalender öffnen, unter „Wagen“ die Nummer eintippen und „Eintragen“ drücken. Per Sprache: ins Feld tippen und das Mikrofon der Tastatur nutzen.</p><p><b>Gekuppelte Züge:</b> mehrere Nummern mit Leerzeichen oder + eingeben, z.&nbsp;B. „4258 4103“. Bis zu drei Wagen.</p><p>Die App erkennt den Typ: <b>43xx = HF6</b>, <b>41xx und 42xx = B-Wagen</b>, <b>40xx = Stahlwagen</b>. HF6 lassen sich nur mit HF6 kuppeln, B-Wagen und Stahlwagen untereinander. Bei einer unmöglichen Kombination meldet sich die App.</p><p>Optional ordnest du den Wagen einer Linie und einem Kurs des Tages zu.</p></div></details>
-    <details><summary><span class="q">5</span>Wie halte ich Besonderheiten und Fundsachen fest?</summary><div class="a"><p><b>Besonderheiten</b> (Störung, Defekt, Unfall …): In der Tagesansicht Text eingeben, Uhrzeit prüfen, auf Wunsch Fotos hinzufügen, „Speichern“.</p><p><b>Fundsache:</b> Häkchen „Fundsache“ antippen. Es öffnet sich ein eigenes Fenster für Beschreibung, Foto, Uhrzeit und Wagen. Mit „Abgegeben“ hakst du ab, wenn du die Sache abgegeben hast.</p><p>Im Kalender zeigt ein gelber Punkt Besonderheiten, eine blaue Raute Fundsachen.</p></div></details>
+    <details><summary><span class="q">5</span>Wie halte ich Besonderheiten, Überstunden und Fundsachen fest?</summary><div class="a"><p><b>Besonderheiten mit Tag:</b> In der Tagesansicht einen Tag antippen, z.&nbsp;B. <b>DEF Tür</b>. Es erscheint „Welcher Wagen?“: Wagen antippen oder Nummer eingeben. Dann nur noch kurz beschreiben, z.&nbsp;B. „Tür 3, Trittstufe geht nicht“, und „Speichern“. Fotos gehen auch.</p><p>Eigene Tags mit Farbe legst du unter Betriebshof → Einstellungen &amp; Sicherung an.</p><p><b>Überstunden:</b> kleines Häkchen „Überstunden“, Minuten (15) oder h:mm (1:30) eingeben.</p><p><b>Fundsache:</b> kleines Häkchen „Fundsache“. Es öffnet sich ein Fenster für Beschreibung, Foto, Uhrzeit, Wagen und „Abgegeben“.</p><p>Im Kalender zeigt ein gelber Punkt Besonderheiten, eine blaue Raute Fundsachen.</p></div></details>
     <details><summary><span class="q">6</span>Wie wird mein Plus/Minus berechnet?</summary><div class="a"><p><b>(Ende − Anfang − 30 Min. Pause) − 7:48 Soll + Überstunden</b></p><p>Beispiel: 05:51 bis 13:41 = 7:50, minus Pause = 7:20, minus Soll = −0:28.</p><p>Es zählen nur Tage mit Dienstzeiten. Frei, Urlaub, Krank und geplante Kürzel zählen nicht. Überstunden trägst du in der Tagesansicht über das Häkchen „Überstunden“ ein, z.&nbsp;B. „15“ für 15 Minuten oder „1:30“. Sie kommen dazu. Soll-Zeit und Pause änderst du unter „Einstellungen &amp; Sicherung“.</p></div></details>
     <details><summary><span class="q">7</span>Wie kommen meine Dienste in den Kalender?</summary><div class="a"><p>Betriebshof → Einlesen &amp; Übertragen → Monat(e) antippen → „Kalenderdatei erstellen“. Dienste kommen mit Uhrzeit, alle Kürzel als ganztägige Termine.</p><p><b>Google Kalender (empfohlen):</b> „Datei sichern“ → „In Dateien sichern“. Dann calendar.google.com in Safari öffnen, über das Symbol links in der Adressleiste „Desktop-Website anfordern“, Zahnrad → Einstellungen → „Importieren &amp; exportieren“ → Datei wählen → „Importieren“.</p><p><b>Apple-Kalender:</b> Datei per Mail an dich selbst schicken. In der Mail zeigt das iPhone einen Siri-Vorschlag mit den Terminen. Dort kannst du sie hinzufügen, bei Apple leider meist einzeln.</p><p>Danach „Ja, sind drin“ tippen. Beim nächsten Mal kommen nur neue oder geänderte Einträge.</p></div></details>
-    <details><summary><span class="q">8</span>Wie suche ich nach Wagen, Linien oder Störungen?</summary><div class="a"><p>Im Kalender oben auf die <b>Lupe</b> tippen. Du kannst nach einer <b>Wagennummer</b> (z.&nbsp;B. 4258), einer <b>Linie</b> (z.&nbsp;B. 76), einem <b>Dienst</b> (z.&nbsp;B. 807609 oder -T1-) oder nach Text in <b>Besonderheiten und Fundsachen</b> suchen (z.&nbsp;B. „Störung“). Treffer antippen öffnet den Tag.</p></div></details>
-    <details><summary><span class="q">9</span>Was zeigt mir die Statistik?</summary><div class="a"><p>Oben steht das Plus/Minus für den Monat oder das Jahr. Wischen wechselt den Zeitraum, der Schalter oben wechselt zwischen Monat und Jahr. Antippen zeigt die einzelnen Tage.</p><p>Darunter: Stunden und Tage je <b>Linie</b>, wie oft welcher <b>Dienst</b>, welche <b>Wagen</b> wie oft (auch nach HF6, B-Wagen, Stahlwagen), dazu Überstunden, Frei, Urlaub, Krank und Fundsachen.</p></div></details>
+    <details><summary><span class="q">8</span>Wie suche ich nach Wagen, Linien, Defekten?</summary><div class="a"><p>Im Kalender oben auf die <b>Lupe</b> tippen. Du kannst nach einer <b>Wagennummer</b> (z.&nbsp;B. 4258), einer <b>Linie</b> (z.&nbsp;B. 76), einem <b>Dienst</b> (z.&nbsp;B. 807609 oder -T1-) oder nach Text suchen (z.&nbsp;B. „Störung“ oder „Rucksack“).</p><p>Unter dem Suchfeld stehen deine <b>Tags</b>. Tipp z.&nbsp;B. auf <b>DEF Tür</b>, dann siehst du alle Türdefekte mit Datum und Wagen und welche Wagen am häufigsten betroffen waren. Treffer antippen öffnet den Tag.</p></div></details>
+    <details><summary><span class="q">9</span>Was zeigt mir die Statistik?</summary><div class="a"><p>Oben steht das Plus/Minus für den Monat oder das Jahr. Wischen wechselt den Zeitraum, der Schalter oben wechselt zwischen Monat und Jahr. Antippen zeigt die einzelnen Tage.</p><p>Darunter die Zahlen auf einen Blick (Diensttage, Arbeitszeit, Überstunden, Frei, Urlaub, Krank) und Kacheln für Linien, Dienste, Dienstnummern, Wagen, HF6, B-Wagen, Stahlwagen, Besonderheiten und Fundsachen. <b>Kachel antippen</b> öffnet die Details, z.&nbsp;B. Stunden je Linie oder alle Fundsachen mit Datum. Ein Eintrag dort führt direkt zum Tag.</p></div></details>
     <details><summary><span class="q">10</span>Wie mache ich eine Sicherung, und warum?</summary><div class="a"><p>Alle Daten liegen nur auf dem Handy. Geht das Handy verloren oder wird die App gelöscht, sind sie weg, wenn es keine Sicherung gibt.</p><ol><li>Betriebshof → Einstellungen &amp; Sicherung → „Sicherung erstellen“.</li><li>„In Dateien sichern“ wählen, am besten in iCloud Drive.</li></ol><p>Wiederherstellen: dort „Sicherung laden“ und die Datei wählen. Fotos sind in der Sicherung enthalten. Am besten einmal im Monat machen.</p></div></details>
   </div></div>
-  <p class="small mute" style="text-align:center;margin-top:22px">Mein Dienstkalender · by Kasi</p>
+  <p class="small mute" style="text-align:center;margin-top:22px">Tipp: Vom linken Rand nach rechts wischen geht zurück. Über den Kalender wischen wechselt den Monat.<br>Mein Dienstkalender · by Kasi</p>
 </div>
 </section>
 
@@ -275,6 +299,32 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .ed .full{grid-column:1/-1}
 .ed textarea{min-height:110px;font-family:"Barlow Condensed",sans-serif;font-size:18px}
 .quick{display:flex;gap:8px;flex-wrap:wrap}.quick button{flex:1 1 90px}
+.dtop{display:flex;justify-content:flex-end;margin:-6px -4px 6px 0;min-height:36px}
+.wxs{display:flex;align-items:center;gap:6px;text-align:right}
+.wxs svg{width:30px;height:30px}
+.wxs b{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;line-height:1;white-space:nowrap;display:block}
+.wxs small{font-size:11px;color:#8a9bab;display:block;line-height:1.2}
+.minis{display:flex;gap:8px;margin:2px 0 6px}
+.mini{flex:1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);background:var(--bg2);border-radius:10px;padding:0 10px;min-height:40px;cursor:pointer}
+.mini input{width:20px;height:20px;min-height:20px;margin:0;flex:none;accent-color:var(--acc)}
+.mini:has(input:checked){color:var(--ink)}
+.fz{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;flex-wrap:wrap}
+.fz .ftx{flex:1;min-width:8em;overflow-wrap:anywhere}
+.fz .lnk{border:0;background:transparent;color:var(--acc);font-size:14px;font-weight:600;min-height:36px;padding:0 4px}
+.fz .ph button{width:44px;height:44px}
+.tg{--tc:#8a9bab;background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.tgb{--tc:#8a9bab;min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:700;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}
+.tgb[aria-pressed=true]{background:var(--tc);color:#0d1319}
+.nsel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px}
+.nsel:empty{display:none}
+.pop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(var(--sb) + 16px)}
+.pop[hidden]{display:none}
+.popc{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 16px 14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.popc h3{margin:0 0 4px;font-size:22px;line-height:1.15}
+.popw{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.popw button{flex:1 1 120px;min-height:64px;font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;letter-spacing:1px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.popw button span{font-family:Barlow,sans-serif;font-size:12px;letter-spacing:0;color:var(--mute);font-weight:600}
 </style>
 <div class="in">
   <div class="top"><button type="button" class="back" id="dBack">‹ Zurück</button><span style="flex:1"></span>
@@ -319,6 +369,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 <div class="in">
   <div class="top"><button type="button" class="back" id="qBack">‹ Zurück</button><h2 class="c">Suche</h2><span style="width:70px"></span></div>
   <input id="qIn" type="search" placeholder="Wagen, Linie, Dienst oder Text, z. B. Störung" autocomplete="off" aria-label="Suchbegriff">
+  <div class="tagrow" id="qTags"></div>
   <div id="qRes"></div>
 </div>
 </section>
@@ -411,6 +462,12 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     <p class="err" id="sErr"></p>
     <div class="acts"><button type="button" class="pri" id="sSave">Speichern</button></div>
   </div></div>
+  <div class="sec"><h3>Tags für Besonderheiten</h3><div class="box" style="padding:10px 14px 14px">
+    <p class="small mute" style="margin:0 0 6px">Farbe antippen wechselt die Farbe. Namen direkt ändern.</p>
+    <div id="tagList"></div>
+    <div class="row"><input id="tagNew" placeholder="Neuer Tag, z. B. DEF Klima" autocomplete="off" aria-label="Neuer Tag"><button type="button" class="pri" id="tagAdd">Hinzufügen</button></div>
+    <p class="err" id="tagErr"></p>
+  </div></div>
   <div class="sec"><h3>Sicherung</h3><div class="box" style="padding:14px">
     <p class="small mute" style="margin:0 0 10px">Alle Daten liegen nur auf diesem Handy. Mach ab und zu eine Sicherung und leg sie in „Dateien“ ab, am besten in iCloud Drive.</p>
     <div class="acts" style="margin-top:0"><button type="button" class="pri" id="bExp">Sicherung erstellen</button><button type="button" id="bRes">Sicherung laden</button></div>
@@ -420,8 +477,21 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 </div>
 </section>
 
+<!-- ===== Wagen-Auswahl ===== -->
+<div class="pop" id="pop" hidden role="dialog" aria-modal="true" aria-labelledby="popT"><div class="popc">
+  <h3 class="c" id="popT">Welcher Wagen?</h3><p class="small mute" id="popS" style="margin:0"></p>
+  <div class="popw" id="popW"></div>
+  <div class="row" style="margin-top:0"><input id="popIn" inputmode="numeric" placeholder="Andere Wagennummer" autocomplete="off" aria-label="Andere Wagennummer"><button type="button" class="pri" id="popOk">OK</button></div>
+  <p class="err" id="popErr"></p>
+  <div class="acts"><button type="button" id="popNone">Ohne Wagen</button><button type="button" id="popX">Abbrechen</button></div>
+</div></div>
+
 <!-- ===== Foto groß ===== -->
 <style>
+.tgl{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tgl:last-child{border-bottom:0}
+.tgl .sw{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);flex:none}
+.tgl input{flex:1}
 .lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;flex-direction:column;padding:calc(var(--sa) + 8px) 12px calc(var(--sb) + 12px)}
 .lb[hidden]{display:none}
 .lb .bar2{display:flex;justify-content:space-between;gap:8px}
@@ -443,7 +513,13 @@ const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const now=new Date();
 const TODAY=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
 let view={y:now.getFullYear(),m:now.getMonth()},sel=TODAY,editing=false;
-let days={},S={soll:468,pause:30},EXP={},WX={},pending=null;
+const TAG_DEF=[{id:'t-tuer',name:'DEF Tür',color:'#ff6f61'},{id:'t-antrieb',name:'DEF Antrieb',color:'#ffb347'},{id:'t-feder',name:'DEF Feder-Sp.',color:'#b48cff'},{id:'t-unfall',name:'Unfall',color:'#ff5fa2'}];
+const TAG_COLORS=['#ff6f61','#ffb347','#ffd23f','#3ad6a8','#4fd1ff','#4d9bff','#b48cff','#ff5fa2'];
+function clone2(o){return JSON.parse(JSON.stringify(o))}
+let days={},S={soll:468,pause:30,tags:clone2(TAG_DEF)},EXP={},WX={},pending=null;
+const TAGS=()=>Array.isArray(S.tags)?S.tags:[];
+const tagOf=id=>TAGS().find(t=>t.id===id);
+function tagChip(n){if(!n.tag&&!n.tagName)return'';const t=tagOf(n.tag);const name=t?t.name:n.tagName;const col=t?t.color:'#8a9bab';return `<span class="tg" style="--tc:${esc(col)}">${esc(name)}</span>`}
 const note=t=>{$('#note').textContent=t||''};
 const lnote=t=>{$('#lNote').textContent=t||''};
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
@@ -501,6 +577,7 @@ async function loadAll(){
   const d=(await g('days'))||ls('dk2-days'),s=(await g('settings'))||ls('dk2-set'),x=(await g('exp'))||ls('dk2-exp'),w=(await g('wx'))||ls('dk2-wx');
   days=d&&typeof d==='object'?d:{};EXP=x&&typeof x==='object'?x:{};WX=w&&typeof w==='object'?w:{};
   if(s&&Number.isFinite(s.soll)&&Number.isFinite(s.pause))S=s;
+  if(!Array.isArray(S.tags))S.tags=clone2(TAG_DEF);
   for(const v of Object.values(days))if(v.wagen)v.wagen=wagenOf(v);
   if(!idb)note('Fotos werden in dieser Ansicht nicht dauerhaft gespeichert. Öffne die App vom Home-Bildschirm.');
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -601,15 +678,10 @@ async function loadWx(k){
 }
 function renderWx(){
   const el=$('#wxBox');if(!el)return;
-  const k=sel,c=WX[k],dd=dayDiff(k),v=days[k]||{};
-  if(dd>15){el.innerHTML=`${wxIcon('?')}<div class="wd2">Wettervorhersage gibt es erst 16 Tage vorher.</div>`;return}
-  if(!c){el.innerHTML=`${wxIcon('?')}<div class="wd2">Wetter wird geladen …</div>`;return}
-  if(c.err||c.max==null){el.innerHTML=`${wxIcon('?')}<div class="wd2">Wetter gerade nicht verfügbar. Es braucht Internet und klappt nur in der App auf dem Home-Bildschirm.</div>`;return}
+  const k=sel,c=WX[k],dd=dayDiff(k);
+  if(dd>15||!c||c.err||c.max==null){el.innerHTML=dd>15||c?'':'<div class="wxs"><small>Wetter …</small></div>';return}
   const [ic,txt]=wxInfo(c.code);const r=x=>Math.round(x);
-  let extra='';
-  if(isT(v.anfang)&&isT(v.ende)&&c.h&&c.h.length===24){const hr=t=>Math.min(23,Math.round(toMin(t)/60));const a=c.h[hr(v.anfang)],b=toMin(v.ende)>=toMin(v.anfang)?c.h[hr(v.ende)]:null;
-    extra=`<br>${esc(v.anfang)}: <b>${a??'–'}°</b>${b!=null?` · ${esc(v.ende)}: <b>${b}°</b>`:''}`}
-  el.innerHTML=`${wxIcon(ic)}<div style="flex:1"><div class="wt">${r(c.min)}° / ${r(c.max)}°</div><div class="wd2">${esc(txt)}${dd>0?' (Vorhersage)':''} · Düsseldorf${extra}</div></div>`;
+  el.innerHTML=`<div class="wxs" title="${esc(txt)}">${wxIcon(ic)}<div><b>${r(c.min)}° / ${r(c.max)}°</b><small>Düsseldorf${dd>0?' · Vorhersage':''}</small></div></div>`;
 }
 
 /* ---------- Tagesseite ---------- */
@@ -625,19 +697,18 @@ function renderDay(){
   if(editing){$('#dBody').innerHTML=h+editForm(v);bindEdit();return}
   const ftChip=v.ft?'<span class="chip"><b>Feiertag</b></span>':'';
   if(i.kind==='dienst'){
-    h+=`<div class="disp">
+    h+=`<div class="disp"><div class="dtop" id="wxBox"></div>
       <div class="times"><div><div class="tm c">${esc(v.anfang)}</div><div class="or">${esc(v.startort)}</div></div><div class="ar">→</div><div class="r"><div class="tm c">${esc(v.ende)}</div><div class="or">${esc(v.endort)}</div></div></div>
       <div class="stats"><div class="st"><span>Dienstzeit</span><b>${hm(i.span)}</b><small>ohne Pause ${hm(i.dur)}</small></div><div class="st"><span>Dienst ±</span><b class="${cls(i.base)}">${sg(i.base)}</b>${ue?`<small>Überstd. +${hm(ue)}</small>`:''}</div><div class="st"><span>Gesamt</span><b class="${cls(i.saldo)}">${sg(i.saldo)}</b></div></div>
       <div class="chips">${ftChip}${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Dienst <b>${esc(v.ist)}</b></span>`:''}${v.tp&&v.tp!==v.plan?`<span class="chip">Jahresplan <b>${esc(v.tp)}</b></span>`:''}</div></div>`;
   }else if(i.kind==='geplant'){
-    h+=`<div class="disp"><div class="abw c" style="color:#ffd23f">${esc(i.label)}</div><div style="color:#9fb0bf">Geplant laut Jahresübersicht · zählt erst, wenn der Monatsplan mit Zeiten da ist</div><div class="chips">${ftChip}</div></div>`;
+    h+=`<div class="disp"><div class="dtop" id="wxBox"></div><div class="abw c" style="color:#ffd23f">${esc(i.label)}</div><div style="color:#9fb0bf">Geplant laut Jahresübersicht · zählt erst, wenn der Monatsplan mit Zeiten da ist</div><div class="chips">${ftChip}</div></div>`;
   }else if(i.kind!=='leer'){
-    h+=`<div class="disp"><div class="abw c" style="color:var(--${i.kind==='urlaub'?'url':i.kind==='krank'?'krk':'ink'})">${esc(i.label||KIND[i.kind])}</div><div style="color:#9fb0bf">${esc(KIND[i.kind])}${i.jahr?' laut Jahresübersicht':''} · zählt nicht bei Plus/Minus</div>
+    h+=`<div class="disp"><div class="dtop" id="wxBox"></div><div class="abw c" style="color:var(--${i.kind==='urlaub'?'url':i.kind==='krank'?'krk':'ink'})">${esc(i.label||KIND[i.kind])}</div><div style="color:#9fb0bf">${esc(KIND[i.kind])}${i.jahr?' laut Jahresübersicht':''} · zählt nicht bei Plus/Minus</div>
       <div class="chips">${ftChip}${v.plan?`<span class="chip">Plan <b>${esc(v.plan)}</b></span>`:''}${v.ist?`<span class="chip">Ist <b>${esc(v.ist)}</b></span>`:''}${!v.plan&&v.tp?`<span class="chip">Kürzel <b>${esc(v.tp)}</b></span>`:''}</div></div>`;
   }else{
-    h+=`<div class="disp"><div class="abw c" style="font-size:30px">${v.ft?'Feiertag':'Kein Dienst eingetragen'}</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
+    h+=`<div class="disp"><div class="dtop" id="wxBox"></div><div class="abw c" style="font-size:30px">${v.ft?'Feiertag':'Kein Dienst eingetragen'}</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
   }
-  h+=`<div class="wx" id="wxBox"></div>`;
   if(fahrten.length)h+=`<div class="sec"><h3>Linie und Kurs</h3><div class="box">${fahrten.map(f=>`<div class="fr"><span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span><span class="ft">${esc(f.anfang)} – ${esc(f.ende)}</span><span class="fo">${esc(f.startort)} → ${esc(f.endort)}</span></div>`).join('')}</div></div>`;
   h+=`<div class="sec"><h3>Wagen</h3><div class="box" style="padding:8px 14px 14px">
     ${wagen.length?`<ul class="wl">${wagen.map((w,j)=>`<li><div style="flex:1"><div class="nrs">${w.nrs.map(wnHtml).join('<span style="align-self:center;color:var(--mute)">+</span>')}</div>${w.zu?`<span class="zu">${esc(w.zu)}</span>`:''}</div><button type="button" class="x" data-wdel="${j}" aria-label="Wagen löschen">×</button></li>`).join('')}</ul>`:'<div class="empty">Noch kein Wagen eingetragen.</div>'}
@@ -646,18 +717,17 @@ function renderDay(){
     <button type="button" class="pri" id="wAdd">Eintragen</button></div>
     <p class="wprev" id="wPrev"></p>
     <p class="hint">Gekuppelt: mehrere Nummern mit Leerzeichen. Per Sprache: Mikrofon der Tastatur, z.&nbsp;B. „42 58“.</p></div></div>`;
-  h+=`<div class="sec"><h3>Überstunden &amp; Fundsachen</h3><div class="box" style="padding:4px 14px 10px">
-    <label class="ck"><input type="checkbox" id="ueCk"${ue?' checked':''}> Überstunden${ue?`<span class="val">+${hm(ue)}</span>`:''}</label>
-    <div id="ueRow" ${ue?'':'hidden'}><div class="row" style="margin-top:0"><input id="ueIn" inputmode="numeric" placeholder="Minuten (15) oder h:mm (1:30)" value="${ue?esc(hm(ue)):''}" aria-label="Überstunden" autocomplete="off"><button type="button" class="pri" id="ueSave">Speichern</button></div><p class="err" id="ueErr"></p><p class="hint">Wird zum Plus/Minus dieses Tages dazugerechnet.</p></div>
-    <div style="border-top:1px solid var(--line);margin-top:8px"></div>
-    <label class="ck"><input type="checkbox" id="fuCk"${funde.length?' checked':''}> Fundsache${funde.length?`<span class="val" style="color:var(--fund)">${funde.length}</span>`:''}</label>
-    ${funde.map((f,j)=>`<div class="nt" style="padding-top:6px"><div class="nh"><span class="nz f">${esc(f.zeit||'')}</span>${f.wagen?`<span class="tag">Wagen ${esc(f.wagen)}</span>`:''}<span class="tag${f.abg?' ok':''}">${f.abg?'abgegeben':'nicht abgegeben'}</span><span style="flex:1"></span><button type="button" class="x" data-fed="${j}" aria-label="Fundsache bearbeiten" style="font-size:15px;color:var(--acc)">Ändern</button></div>${f.text?`<p>${esc(f.text)}</p>`:''}${(f.fotos||[]).length?`<div class="ph">${f.fotos.map(id=>`<button type="button" data-ph="${esc(id)}" data-src2="f" data-n="${j}" aria-label="Foto ansehen"><img alt="" data-src="${esc(id)}"></button>`).join('')}</div>`:''}</div>`).join('')}
-    ${funde.length?'<div class="acts" style="margin-top:6px"><button type="button" id="fuAdd">Weitere Fundsache</button></div>':''}
-  </div></div>`;
-  h+=`<div class="sec"><h3>Besonderheiten</h3><div class="box" style="padding:4px 14px 14px">
-    ${notizen.length?notizen.map((n,j)=>`<div class="nt"><div class="nh"><span class="nz">${esc(n.zeit)}</span><span style="flex:1"></span><button type="button" class="x" data-ndel="${j}" aria-label="Eintrag löschen">×</button></div>${n.text?`<p>${esc(n.text)}</p>`:''}${(n.fotos||[]).length?`<div class="ph">${n.fotos.map(id=>`<button type="button" data-ph="${esc(id)}" data-src2="n" data-n="${j}" aria-label="Foto ansehen"><img alt="" data-src="${esc(id)}"></button>`).join('')}</div>`:''}</div>`).join(''):'<div class="empty">Keine Besonderheiten. Hier kannst du z.&nbsp;B. eine Störung, einen Defekt oder einen Unfall festhalten.</div>'}
-    <div class="nf" style="margin-top:10px"><textarea id="nIn" placeholder="Was ist passiert?" aria-label="Besonderheit"></textarea>
-    <div class="row"><input id="nZeit" type="time" aria-label="Uhrzeit" style="flex:0 1 130px"><button type="button" id="nPh">Foto hinzufügen</button><button type="button" class="pri" id="nAdd">Speichern</button></div>
+  const thumbs=(fs,src,j)=>(fs||[]).length?`<div class="ph">${fs.map(id=>`<button type="button" data-ph="${esc(id)}" data-src2="${src}" data-n="${j}" aria-label="Foto ansehen"><img alt="" data-src="${esc(id)}"></button>`).join('')}</div>`:'';
+  h+=`<div class="sec"><h3>Besonderheiten</h3><div class="box" style="padding:10px 14px 14px">
+    <div class="minis"><label class="mini"><input type="checkbox" id="ueCk"${ue?' checked':''}> Überstunden</label><label class="mini"><input type="checkbox" id="fuCk"${funde.length?' checked':''}> Fundsache</label></div>
+    ${ue?`<div class="fz" id="ueShow"><span class="tg" style="--tc:var(--plus)">Überstunden</span><span class="ftx"><b class="plus">+${hm(ue)}</b> zum Konto</span><button type="button" class="lnk" id="ueEd">Ändern</button></div>`:''}
+    <div id="ueRow" hidden><div class="row" style="margin-top:4px"><input id="ueIn" inputmode="numeric" placeholder="15 oder 1:30" value="${ue?esc(hm(ue)):''}" aria-label="Überstunden" autocomplete="off"><button type="button" class="pri" id="ueSave">Speichern</button></div><p class="err" id="ueErr"></p></div>
+    ${funde.map((f,j)=>`<div class="fz"><span class="tg" style="--tc:var(--fund)">Fundsache</span><span class="ftx">${f.zeit?esc(f.zeit)+' · ':''}${esc(f.text||'')}${f.wagen?' · Wagen '+esc(f.wagen):''}</span><span class="tag${f.abg?' ok':''}">${f.abg?'abgegeben':'offen'}</span><button type="button" class="lnk" data-fed="${j}">Ändern</button>${thumbs(f.fotos,'f',j)}</div>`).join('')}
+    ${notizen.map((n,j)=>`<div class="nt"><div class="nh"><span class="nz">${esc(n.zeit)}</span>${tagChip(n)}${n.wagen?`<span class="tag">Wagen ${esc(n.wagen)}</span>`:''}<span style="flex:1"></span><button type="button" class="x" data-ndel="${j}" aria-label="Eintrag löschen">×</button></div>${n.text?`<p>${esc(n.text)}</p>`:''}${thumbs(n.fotos,'n',j)}</div>`).join('')}
+    <div class="tagrow">${TAGS().map(t=>`<button type="button" class="tgb" data-tag="${esc(t.id)}" style="--tc:${esc(t.color)}">${esc(t.name)}</button>`).join('')}</div>
+    <div class="nsel" id="nSel"></div>
+    <div class="nf"><textarea id="nIn" placeholder="Was ist passiert? z. B. Tür 3, Trittstufe geht nicht" aria-label="Besonderheit"></textarea>
+    <div class="row"><input id="nZeit" type="time" aria-label="Uhrzeit" style="flex:0 1 130px"><button type="button" id="nPh">Foto</button><button type="button" class="pri" id="nAdd">Speichern</button></div>
     <input type="file" id="nFile" accept="image/*" multiple hidden>
     <div class="ph" id="nPrev"></div><p class="err" id="nErr"></p></div></div></div>`;
   h+=`<div class="sec"><div class="acts"><button type="button" id="edit">Tag bearbeiten</button>${days[sel]?'<button type="button" id="clr">Tag leeren</button>':''}</div></div>`;
@@ -680,10 +750,9 @@ function bindDay(fahrten,wagen){
   $('#wAdd').onclick=add;wIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   $$('[data-wdel]').forEach(b=>b.onclick=()=>{const v=clone(days[sel]);v.wagen=wagenOf(v);v.wagen.splice(Number(b.dataset.wdel),1);put(sel,v)});
   // Überstunden
-  $('#ueCk').onchange=e=>{
-    if(e.target.checked){$('#ueRow').hidden=false;$('#ueIn').focus()}
-    else{$('#ueRow').hidden=true;if(days[sel]&&days[sel].ueber){const v=clone(days[sel]);delete v.ueber;put(sel,v)}}
-  };
+  const ueOpen=()=>{$('#ueRow').hidden=false;const sh=$('#ueShow');if(sh)sh.hidden=true;$('#ueIn').focus()};
+  $('#ueCk').onchange=e=>{if(e.target.checked)ueOpen();else{$('#ueRow').hidden=true;if(days[sel]&&days[sel].ueber){const v=clone(days[sel]);delete v.ueber;put(sel,v)}}};
+  const ued=$('#ueEd');if(ued)ued.onclick=ueOpen;
   $('#ueSave').onclick=()=>{const s=$('#ueIn').value.trim();let m=null;
     if(/^\d{1,3}$/.test(s))m=Number(s);else{const x=/^(\d{1,2})[:.,](\d{2})$/.exec(s);if(x&&Number(x[2])<60)m=Number(x[1])*60+Number(x[2])}
     if(!m||m<=0){$('#ueErr').textContent='Bitte Minuten (z. B. 15) oder Stunden:Minuten (z. B. 1:30) eingeben.';return}
@@ -691,8 +760,10 @@ function bindDay(fahrten,wagen){
     const v=clone(days[sel]);v.ueber=m;put(sel,v)};
   // Fundsachen
   $('#fuCk').onchange=e=>{e.target.checked=((days[sel]||{}).funde||[]).length>0;openFund(-1)};
-  const fa=$('#fuAdd');if(fa)fa.onclick=()=>openFund(-1);
   $$('[data-fed]').forEach(b=>b.onclick=()=>openFund(Number(b.dataset.fed)));
+  // Tags
+  nTag=null;
+  $$('[data-tag]').forEach(b=>b.onclick=()=>openTagPop(b.dataset.tag));
   // Besonderheiten
   newPhotos=[];const nz=$('#nZeit');nz.value=`${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
   $('#nPh').onclick=()=>$('#nFile').click();
@@ -700,9 +771,11 @@ function bindDay(fahrten,wagen){
     for(const f of fs){try{newPhotos.push(await shrink(f))}catch(err){$('#nErr').textContent='Ein Foto konnte nicht gelesen werden.'}}
     $('#nPrev').innerHTML=newPhotos.map(b=>{const u=URL.createObjectURL(b);urls.push(u);return `<button type="button" tabindex="-1" aria-hidden="true"><img src="${u}" alt=""></button>`}).join('')};
   $('#nAdd').onclick=async()=>{const text=$('#nIn').value.trim();
-    if(!text&&!newPhotos.length){$('#nErr').textContent='Schreib etwas oder füg ein Foto hinzu.';return}
+    if(!text&&!newPhotos.length&&!nTag){$('#nErr').textContent='Wähl einen Tag, schreib etwas oder füg ein Foto hinzu.';return}
     const ids=[];for(const b of newPhotos){const id=newId('p');await putPhoto(id,b);ids.push(id)}
-    const v=clone(days[sel]);v.notizen=[...(v.notizen||[]),{zeit:nz.value||'',text,fotos:ids}];newPhotos=[];put(sel,v)};
+    const e={zeit:nz.value||'',text,fotos:ids};
+    if(nTag){const t=tagOf(nTag.tag);e.tag=nTag.tag;e.tagName=t?t.name:'';if(nTag.wagen)e.wagen=nTag.wagen}
+    const v=clone(days[sel]);v.notizen=[...(v.notizen||[]),e];newPhotos=[];nTag=null;put(sel,v)};
   $$('[data-ndel]').forEach(b=>b.onclick=()=>{
     if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Löschen?';b.style.fontSize='14px';return}
     const v=clone(days[sel]);const [n]=v.notizen.splice(Number(b.dataset.ndel),1);(n.fotos||[]).forEach(delPhoto);put(sel,v)});
@@ -723,6 +796,30 @@ $('#lbX').onclick=()=>{$('#lb').hidden=true};
 $('#lbDel').onclick=()=>{const b=$('#lbDel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich löschen?';return}
   const v=clone(days[sel]);const list=lbCur.src==='f'?v.funde:v.notizen;const n=list&&list[lbCur.n];if(n)n.fotos=(n.fotos||[]).filter(x=>x!==lbCur.id);
   delPhoto(lbCur.id);$('#lb').hidden=true;put(sel,v)};
+
+/* ---------- Tag + Wagen-Auswahl ---------- */
+let nTag=null,popTag=null;
+function renderNSel(){const el=$('#nSel');if(!el)return;
+  $$('[data-tag]').forEach(b=>b.setAttribute('aria-pressed',!!nTag&&b.dataset.tag===nTag.tag));
+  if(!nTag){el.innerHTML='';return}
+  el.innerHTML=`${tagChip({tag:nTag.tag})}${nTag.wagen?`<span class="tag">Wagen ${esc(nTag.wagen)}</span>`:'<span class="tag">ohne Wagen</span>'}<button type="button" class="x" id="nSelX" aria-label="Tag entfernen" style="min-width:36px;min-height:36px">×</button>`;
+  $('#nSelX').onclick=()=>{nTag=null;renderNSel()}}
+function openTagPop(id){
+  const t=tagOf(id);if(!t)return;popTag=id;
+  const nrs=[...new Set(wagenOf(days[sel]).flatMap(w=>w.nrs))];
+  $('#popT').textContent=`${t.name}: welcher Wagen?`;
+  $('#popS').textContent=nrs.length?'Wagen antippen oder eine andere Nummer eingeben.':'An diesem Tag ist noch kein Wagen eingetragen. Gib die Nummer ein.';
+  $('#popW').innerHTML=nrs.map(n=>`<button type="button" data-pw="${esc(n)}">${esc(n)}<span>${esc(wType(n))}</span></button>`).join('');
+  $('#popIn').value='';$('#popErr').textContent='';$('#pop').hidden=false;
+  $$('[data-pw]').forEach(b=>b.onclick=()=>choosePop(b.dataset.pw));
+  if(!nrs.length)setTimeout(()=>$('#popIn').focus(),50);
+}
+function choosePop(w){nTag={tag:popTag,wagen:w||''};$('#pop').hidden=true;renderNSel();const ta=$('#nIn');if(ta){ta.focus();ta.scrollIntoView({block:'center',behavior:'smooth'})}}
+$('#popOk').onclick=()=>{const r=parseZug($('#popIn').value);if(!r.nrs||r.nrs.length!==1){$('#popErr').textContent='Bitte eine 4-stellige Wagennummer eingeben.';return}choosePop(r.nrs[0])};
+$('#popIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#popOk').click()}};
+$('#popNone').onclick=()=>choosePop('');
+$('#popX').onclick=()=>{$('#pop').hidden=true};
+$('#pop').onclick=e=>{if(e.target.id==='pop')$('#pop').hidden=true};
 
 /* ---------- Fundsache-Fenster ---------- */
 let fIdx=-1,fPhotos=[],fOld=[];
@@ -835,24 +932,66 @@ function renderStatBody(updCards){
     $$('#stDays li[data-k]').forEach(li=>li.onclick=()=>openDay(li.dataset.k));
   }else $('#stDays').innerHTML='';
   // Auswertung
-  const lineKeys=[...new Set([...LINES,...Object.keys(s.lines)])].filter(l=>s.lines[l]).sort((a,b)=>s.lines[b].min-s.lines[a].min);
-  const allLines=[...new Set([...LINES,...Object.keys(s.lines)])].sort((a,b)=>Number(a)-Number(b));
-  const lineRows=allLines.map(l=>{const L=s.lines[l]||{min:0,days:0};return[l,L.min,`<b>${hm(L.min)} h</b> · ${L.days} Tag${L.days===1?'':'e'}`]});
-  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
-  const wt=s.wtype;
+  const top1=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0];
+  const lt=Object.entries(s.lines).sort((a,b)=>b[1].min-a[1].min)[0];
+  const pt=top1(s.plans),nW=Object.keys(s.wag).length,nI=Object.keys(s.ists).length,wt=s.wtype;
+  const tile=(id,l,b,sub)=>`<button type="button" data-sd="${id}"><span class="l">${l}</span><b>${b}</b><span class="s">${sub}</span></button>`;
   $('#stBody').innerHTML=`<div class="sec"><div class="kp"><div><span>Diensttage</span><b>${s.cnt}</b></div><div><span>Arbeitszeit</span><b>${hm(s.dur)}</b></div><div><span>Überstunden</span><b class="${s.ue?'plus':''}">${s.ue?'+'+hm(s.ue):'0:00'}</b></div><div><span>Frei</span><b>${s.k.frei}</b></div><div><span>Urlaub</span><b>${s.k.urlaub}</b></div><div><span>Krank</span><b>${s.k.krank}</b></div></div></div>
-  <div class="sec"><h3>Linien · Stunden auf der Linie</h3><div class="box" style="padding:8px 14px">${lineKeys.length?bars(lineRows):'<div class="empty">Noch keine Fahrten mit Linie in diesem Zeitraum.</div>'}</div></div>
-  <div class="sec"><h3>Dienste · wie oft (Plan)</h3><div class="box" style="padding:8px 14px">${Object.keys(s.plans).length?bars(top(s.plans,12).map(([n,v])=>[n,v,`<b>${v}×</b>`])):'<div class="empty">Keine Dienste in diesem Zeitraum.</div>'}</div></div>
-  ${Object.keys(s.ists).length?`<div class="sec"><h3>Dienstnummern · häufigste</h3><div class="box" style="padding:8px 14px">${bars(top(s.ists,8).map(([n,v])=>[n,v,`<b>${v}×</b>`]))}</div></div>`:''}
-  <div class="sec"><h3>Wagen</h3><div class="box" style="padding:8px 14px">
-    ${Object.keys(s.wag).length?`<div class="kp" style="margin:6px 0 10px"><div><span>HF6</span><b>${wt.HF6}</b></div><div><span>B-Wagen</span><b>${wt['B-Wagen']}</b></div><div><span>Stahlwagen</span><b>${wt.Stahlwagen}</b></div></div>${bars(top(s.wag,10).map(([n,v])=>[n,v,`<b>${v}×</b> · ${esc(wType(n))}`]))}`:'<div class="empty">Noch keine Wagen eingetragen.</div>'}
-  </div></div>
-  <div class="sec"><div class="kp"><div><span>Fundsachen</span><b>${s.funde}</b></div><div><span>Besonderh.</span><b>${s.notes}</b></div><div><span>Ø Dienst</span><b>${s.cnt?hm(Math.round(s.dur/s.cnt)):'–'}</b></div></div></div>`;
+  <div class="sec"><h3>Auswertung · antippen für Details</h3><div class="tiles">
+    ${tile('lines','Linien',lt?esc(lt[0]):'–',lt?hm(lt[1].min)+' h':'keine Fahrten')}
+    ${tile('plans','Dienste',pt?esc(pt[0]):'–',pt?pt[1]+'× am häufigsten':'keine')}
+    ${tile('ists','Dienst-Nr.',String(nI),'verschiedene')}
+    ${tile('wagen','Wagen',String(nW),'verschiedene')}
+    ${tile('w:HF6','HF6',String(wt.HF6),'Einsätze')}
+    ${tile('w:B-Wagen','B-Wagen',String(wt['B-Wagen']),'Einsätze')}
+    ${tile('w:Stahlwagen','Stahlwagen',String(wt.Stahlwagen),'Einsätze')}
+    ${tile('notes','Besonderh.',String(s.notes),'Einträge')}
+    ${tile('funde','Fundsachen',String(s.funde),'Einträge')}
+  </div></div>`;
+  $$('#stBody [data-sd]').forEach(b=>b.onclick=()=>openStatD(b.dataset.sd));
 }
+function openStatD(kind){
+  const p=stPeriods[stIdx];if(!p)return;const s=statOf(p);
+  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+  let T='',B='';
+  if(kind==='lines'){T='Linien';const all=[...new Set([...LINES,...Object.keys(s.lines)])].sort((a,b)=>Number(a)-Number(b));
+    B=`<div class="sec"><div class="box" style="padding:8px 14px">${bars(all.map(l=>{const L=s.lines[l]||{min:0,days:0};return[l,L.min,`<b>${hm(L.min)} h</b> · ${L.days} Tag${L.days===1?'':'e'}`]}))}</div></div><p class="hint">Stunden = Fahrtzeit laut Plan auf der jeweiligen Linie.</p>`}
+  else if(kind==='plans'){T='Dienste (Plan)';B=`<div class="sec"><div class="box" style="padding:8px 14px">${Object.keys(s.plans).length?bars(top(s.plans,99).map(([n,v])=>[n,v,`<b>${v}×</b>`])):'<div class="empty">Keine Dienste in diesem Zeitraum.</div>'}</div></div>`}
+  else if(kind==='ists'){T='Dienstnummern';B=`<div class="sec"><div class="box" style="padding:8px 14px">${Object.keys(s.ists).length?bars(top(s.ists,99).map(([n,v])=>[n,v,`<b>${v}×</b>`])):'<div class="empty">Keine Dienste in diesem Zeitraum.</div>'}</div></div>`}
+  else if(kind==='wagen'||kind.startsWith('w:')){const ty=kind.startsWith('w:')?kind.slice(2):null;T=ty||'Wagen';
+    const list=top(s.wag,999).filter(([n])=>!ty||wType(n)===ty);
+    B=`${!ty?`<div class="sec"><div class="kp"><div><span>HF6</span><b>${s.wtype.HF6}</b></div><div><span>B-Wagen</span><b>${s.wtype['B-Wagen']}</b></div><div><span>Stahlwagen</span><b>${s.wtype.Stahlwagen}</b></div></div></div>`:''}
+      <div class="sec"><div class="box" style="padding:8px 14px">${list.length?bars(list.map(([n,v])=>[n,v,`<b>${v}×</b>${ty?'':' · '+esc(wType(n))}`])):'<div class="empty">Keine Wagen in diesem Zeitraum.</div>'}</div></div><p class="hint">Antippen eines Wagens in der Suche (Lupe im Kalender) zeigt alle Tage.</p>`}
+  else if(kind==='notes'||kind==='funde'){T=kind==='notes'?'Besonderheiten':'Fundsachen';const rows=[];
+    for(const k of keysOf(p).reverse()){const v=days[k];if(!v)continue;(v[kind==='notes'?'notizen':'funde']||[]).forEach(n=>rows.push({k,n}))}
+    B=`<div class="sec"><div class="box">${rows.length?`<ul class="dl">${rows.map(({k,n})=>{const [y,m,d]=k.split('-').map(Number);
+      const meta=kind==='notes'?`${n.zeit?`<span class="tag">${esc(n.zeit)}</span>`:''}${tagChip(n)}${n.wagen?`<span class="tag">Wagen ${esc(n.wagen)}</span>`:''}`:`${n.zeit?`<span class="tag">${esc(n.zeit)}</span>`:''}${n.wagen?`<span class="tag">Wagen ${esc(n.wagen)}</span>`:''}<span class="tag${n.abg?' ok':''}">${n.abg?'abgegeben':'offen'}</span>`;
+      const ph=(n.fotos||[])[0];
+      return `<li data-k="${k}"><span class="dd">${pad(d)}.${pad(m)}.<small>${WDS[new Date(y,m-1,d).getDay()]} ${y}</small></span><span class="tx"><span class="m">${meta}</span>${esc(n.text||(kind==='funde'?'Fundsache':''))}</span>${ph?`<img alt="" data-src="${esc(ph)}">`:''}</li>`}).join('')}</ul>`:'<div class="empty">Keine Einträge in diesem Zeitraum.</div>'}</div></div>`}
+  $('#sdT').textContent=T;$('#sdS').textContent=pName(p);$('#sdBody').innerHTML=B;
+  $$('#sdBody li[data-k]').forEach(li=>li.onclick=()=>openDay(li.dataset.k));
+  $$('#sdBody img[data-src]').forEach(async img=>{const b=await getPhoto(img.dataset.src);if(b){const u=URL.createObjectURL(b);urls.push(u);img.src=u}});
+  show('vStatD');
+}
+$('#sdBack').onclick=back;
 
 /* ---------- Suche ---------- */
+let qTag=null;
+function renderQTags(){$('#qTags').innerHTML=TAGS().map(t=>`<button type="button" class="tgb" data-qt="${esc(t.id)}" aria-pressed="${qTag===t.id}" style="--tc:${esc(t.color)}">${esc(t.name)}</button>`).join('');
+  $$('[data-qt]').forEach(b=>b.onclick=()=>{qTag=qTag===b.dataset.qt?null:b.dataset.qt;if(qTag)$('#qIn').value='';renderQTags();runSearch()})}
+function tagSearch(id){
+  const t=tagOf(id),rows=[],per={};
+  for(const k of Object.keys(days).sort().reverse())for(const n of days[k].notizen||[])if(n.tag===id){rows.push({k,n});if(n.wagen)per[n.wagen]=(per[n.wagen]||0)+1}
+  const rk=Object.entries(per).sort((a,b)=>b[1]-a[1]);
+  let h=`<div class="hit"><div class="c" style="color:${esc(t?t.color:'inherit')}">${esc(t?t.name:'Tag')}</div><div class="small mute">${rows.length} Eintr${rows.length===1?'ag':'äge'}${rk.length?` · ${rk.length} Wagen betroffen`:''}</div></div>`;
+  if(rk.length)h+=`<div class="sh">Wagen mit den meisten Einträgen</div><div class="box" style="padding:8px 14px">${bars(rk.slice(0,10).map(([n,v])=>[n,v,`<b>${v}×</b> · ${esc(wType(n))}`]))}</div>`;
+  h+=rows.length?`<div class="sh">Alle Einträge</div>${rows.map(({k,n})=>{const [y,m,d]=k.split('-').map(Number);return `<button type="button" class="res" data-k="${k}"><span class="rd">${pad(d)}.${pad(m)}.<small>${WDS[new Date(y,m-1,d).getDay()]} ${y}</small></span><span class="rt">${n.wagen?'Wagen '+esc(n.wagen):'ohne Wagen'}${n.text?`<span>${esc(n.text)}</span>`:''}</span></button>`}).join('')}`:'<p class="empty">Noch keine Einträge mit diesem Tag.</p>';
+  return h;
+}
 function runSearch(){
+  renderQTags();
   const q=$('#qIn').value.trim(),out=$('#qRes');
+  if(qTag&&!q){out.innerHTML=tagSearch(qTag);$$('#qRes .res').forEach(b=>b.onclick=()=>openDay(b.dataset.k));return}
   if(!q){out.innerHTML='<p class="hint" style="margin-top:14px">Beispiele: 4258 (Wagen) · 76 (Linie) · 807609 oder -T1- (Dienst) · Störung · Rucksack</p>';return}
   const ql=q.toLowerCase(),ks=Object.keys(days).sort().reverse();
   const G={wagen:[],linie:[],dienst:[],text:[],fund:[]};
@@ -861,7 +1000,7 @@ function runSearch(){
     for(const w of wagenOf(v))for(const n of w.nrs)if(isWag&&n.startsWith(q))G.wagen.push({k,t:`${wType(n)} ${n}`,s:w.nrs.length>1?'gekuppelt: '+w.nrs.join(' + '):(w.zu||'')});
     if(isLine){const fs=(v.fahrten||[]).filter(f=>f.linie===q);if(fs.length)G.linie.push({k,t:fs.map(f=>`${f.linie}/${f.kurs} ${f.anfang}–${f.ende}`).join(', '),s:`${hm(fs.reduce((a,f)=>a+(isT(f.anfang)&&isT(f.ende)?span(f.anfang,f.ende):0),0))} h auf der Linie`})}
     const codes=[v.ist,v.plan,v.tp].filter(Boolean);if(codes.some(c=>String(c).toLowerCase()===ql||String(c).toLowerCase().includes(ql)&&ql.length>=3))G.dienst.push({k,t:`${v.ist?'Dienst '+v.ist:''}${v.plan?' · Plan '+v.plan:''}${!v.plan&&v.tp?'Kürzel '+v.tp:''}`,s:isT(v.anfang)?`${v.anfang}–${v.ende}`:''});
-    if(ql.length>=2){for(const n of v.notizen||[])if(String(n.text||'').toLowerCase().includes(ql))G.text.push({k,t:n.text,s:n.zeit?n.zeit+' Uhr':''});
+    if(ql.length>=2){for(const n of v.notizen||[]){const tn=(tagOf(n.tag)||{}).name||n.tagName||'';if((String(n.text||'')+' '+tn+' '+(n.wagen||'')).toLowerCase().includes(ql))G.text.push({k,t:[tn,n.wagen?'Wagen '+n.wagen:''].filter(Boolean).join(' · ')||n.text,s:[tn||n.wagen?n.text:'',n.zeit?n.zeit+' Uhr':''].filter(Boolean).join(' · ')})}
       for(const f of v.funde||[])if((String(f.text||'')+' '+String(f.wagen||'')).toLowerCase().includes(ql))G.fund.push({k,t:f.text||'Fundsache',s:[f.zeit,f.wagen?'Wagen '+f.wagen:'',f.abg?'abgegeben':'nicht abgegeben'].filter(Boolean).join(' · ')})}
   }
   const row=r=>{const [y,m,d]=r.k.split('-').map(Number);return `<button type="button" class="res" data-k="${r.k}"><span class="rd">${pad(d)}.${pad(m)}.<small>${WDS[new Date(y,m-1,d).getDay()]} ${y}</small></span><span class="rt">${esc(r.t)}${r.s?`<span>${esc(r.s)}</span>`:''}</span></button>`};
@@ -874,7 +1013,7 @@ function runSearch(){
   $$('#qRes .res').forEach(b=>b.onclick=()=>openDay(b.dataset.k));
 }
 const toMinH=s=>{const x=/^(\d+):(\d{2})/.exec(s);return x?Number(x[1])*60+Number(x[2]):0};
-$('#qIn').oninput=runSearch;
+$('#qIn').oninput=()=>{if($('#qIn').value.trim())qTag=null;runSearch()};
 $('#bSearch').onclick=()=>{show('vSearch');runSearch();setTimeout(()=>$('#qIn').focus(),320)};
 $('#qBack').onclick=back;
 
@@ -1022,11 +1161,20 @@ $('#bIcs').onclick=()=>{
 };
 
 /* ---------- Einstellungen & Sicherung ---------- */
-function openSet(){$('#sSoll').value=hm(S.soll);$('#sPause').value=String(S.pause);$('#sErr').textContent='';$('#bErr').textContent='';$('#bMsg').textContent='';show('vSet')}
+function renderTagList(){
+  $('#tagList').innerHTML=TAGS().map((t,j)=>`<div class="tgl"><button type="button" class="sw" data-tc="${j}" style="background:${esc(t.color)}" aria-label="Farbe ändern"></button><input data-tn="${j}" value="${esc(t.name)}" aria-label="Name des Tags" autocomplete="off"><button type="button" class="x" data-td="${j}" aria-label="Tag löschen">×</button></div>`).join('')||'<div class="empty">Keine Tags.</div>';
+  $$('[data-tc]').forEach(b=>b.onclick=()=>{const t=S.tags[Number(b.dataset.tc)];t.color=TAG_COLORS[(TAG_COLORS.indexOf(t.color)+1)%TAG_COLORS.length];saveAll();renderTagList()});
+  $$('[data-tn]').forEach(i=>i.onchange=()=>{const n=i.value.trim();if(!n){i.value=S.tags[Number(i.dataset.tn)].name;return}S.tags[Number(i.dataset.tn)].name=n;saveAll()});
+  $$('[data-td]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Löschen?';b.style.fontSize='13px';return}S.tags.splice(Number(b.dataset.td),1);saveAll();renderTagList()});
+}
+$('#tagAdd').onclick=()=>{const n=$('#tagNew').value.trim();if(!n){$('#tagErr').textContent='Bitte einen Namen eingeben.';return}
+  if(TAGS().some(t=>t.name.toLowerCase()===n.toLowerCase())){$('#tagErr').textContent='Diesen Tag gibt es schon.';return}
+  S.tags.push({id:newId('t-'),name:n,color:TAG_COLORS[S.tags.length%TAG_COLORS.length]});$('#tagNew').value='';$('#tagErr').textContent='';saveAll();renderTagList()};
+function openSet(){renderTagList();$('#sSoll').value=hm(S.soll);$('#sPause').value=String(S.pause);$('#sErr').textContent='';$('#bErr').textContent='';$('#bMsg').textContent='';show('vSet')}
 $('#sSave').onclick=()=>{const m=/^(\d{1,2}):(\d{2})$/.exec($('#sSoll').value.trim()),p=$('#sPause').value.trim();
   if(!m||Number(m[2])>59){$('#sErr').textContent='Soll bitte als h:mm, z. B. 7:48.';return}
   if(!/^\d{1,3}$/.test(p)){$('#sErr').textContent='Pause bitte in Minuten, z. B. 30.';return}
-  S={soll:Number(m[1])*60+Number(m[2]),pause:Number(p)};saveAll();renderCal();$('#sErr').textContent='';$('#bMsg').textContent='Gespeichert.'};
+  S={...S,soll:Number(m[1])*60+Number(m[2]),pause:Number(p)};saveAll();renderCal();$('#sErr').textContent='';$('#bMsg').textContent='Gespeichert.'};
 const b2d=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
 const d2b=u=>{const [h,b]=u.split(',');const mt=(/data:([^;]+)/.exec(h)||[])[1]||'image/jpeg';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mt})};
 $('#bExp').onclick=async()=>{
@@ -1050,6 +1198,7 @@ $('#fRes').onchange=async e=>{
       days=d.tage;for(const v of Object.values(days))if(v.wagen)v.wagen=wagenOf(v);
       EXP=d.exportiert&&typeof d.exportiert==='object'?d.exportiert:{};
       if(d.einstellungen&&Number.isFinite(d.einstellungen.soll)&&Number.isFinite(d.einstellungen.pause))S=d.einstellungen;
+      if(!Array.isArray(S.tags))S.tags=clone2(TAG_DEF);
       await saveAll();renderCal();$('#bMsg').textContent='Sicherung geladen.'}
     catch(err){$('#bMsg').textContent='';$('#bErr').textContent='Beim Laden ist ein Fehler aufgetreten.'}};
 };
@@ -1068,9 +1217,19 @@ $('#lBack').onclick=back;$('#eBack').onclick=back;
 $('#dBack').onclick=()=>{editing=false;back()};
 $('#dPrev').onclick=()=>shiftDay(-1);$('#dNext').onclick=()=>shiftDay(1);
 let tx0=null;
-$('#vDay').addEventListener('touchstart',e=>{const t=e.touches[0];const tag=e.target.tagName;tx0=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')?null:{x:t.clientX,y:t.clientY}},{passive:true});
+$('#vDay').addEventListener('touchstart',e=>{const t=e.touches[0];const tag=e.target.tagName;tx0=(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t.clientX<28||e.target.closest('.ph'))?null:{x:t.clientX,y:t.clientY}},{passive:true});
 $('#vDay').addEventListener('touchend',e=>{if(!tx0||editing)return;const t=e.changedTouches[0],dx=t.clientX-tx0.x,dy=t.clientY-tx0.y;
-  if(Math.abs(dx)>70&&Math.abs(dy)<45){if(dx>0&&tx0.x<30)back();else shiftDay(dx>0?-1:1)}tx0=null},{passive:true});
+  if(Math.abs(dx)>70&&Math.abs(dy)<45)shiftDay(dx>0?-1:1);tx0=null},{passive:true});
+// Zurück: vom linken Rand nach rechts wischen, auf jeder Unterseite
+let eg=null;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];eg=(t.clientX<28&&stack.length&&$('#pop').hidden&&$('#lb').hidden)?{x:t.clientX,y:t.clientY}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!eg)return;const t=e.changedTouches[0];if(t.clientX-eg.x>70&&Math.abs(t.clientY-eg.y)<70){if(cur==='vDay')editing=false;if(cur==='vFund')fPhotos=[];if(cur==='vImp')pending=null;back()}eg=null},{passive:true});
+// Kalender: nach links/rechts wischen wechselt den Monat
+function swipeMonths(el,fn){let s0=null;
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];s0=t.clientX<28?null:{x:t.clientX,y:t.clientY}},{passive:true});
+  el.addEventListener('touchend',e=>{if(!s0)return;const t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;s0=null;if(Math.abs(dx)>60&&Math.abs(dy)<45)fn(dx<0?1:-1)},{passive:true})}
+swipeMonths($('#vCal .board'),n=>{view.m+=n;if(view.m>11){view.m=0;view.y++}if(view.m<0){view.m=11;view.y--}renderCal()});
+swipeMonths($('#vCode .board'),n=>{cView.m+=n;if(cView.m>11){cView.m=0;cView.y++}if(cView.m<0){cView.m=11;cView.y--}renderCode()});
 
 /* ---------- Startbild ---------- */
 {const sp=$('#splash');const go=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');setTimeout(()=>sp.remove(),600)};
