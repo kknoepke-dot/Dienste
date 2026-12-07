@@ -156,7 +156,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .tl .sv{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;white-space:nowrap;text-align:right}
 .tl li.off .mid{color:var(--mute)}
 .tl li.foot{border-top:2px solid var(--ink);border-bottom:0;cursor:default;grid-template-columns:auto minmax(0,1fr) auto}
-.br{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
+.br{display:grid;grid-template-columns:minmax(4.2em,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 .br .nm{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
 .br .tr{height:12px;border-radius:6px;background:var(--bg2);overflow:hidden}
 .br .tr i{display:block;height:100%;border-radius:6px;background:var(--acc)}
@@ -171,6 +171,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .tiles button::after{content:"›";position:absolute;top:8px;right:10px;color:var(--mute);font-size:18px}
 .tiles span.l{font-size:12px;color:var(--mute);font-weight:600;padding-right:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles b{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles button.wide{grid-column:1/-1;min-height:70px}
 .tiles span.s{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl{list-style:none;margin:0;padding:0}
 .dl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
@@ -224,7 +225,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
   <div class="sec"><h3>Fragen &amp; Antworten</h3>
   <div class="faq">
     <details><summary><span class="q">1</span>Wo werden meine Daten gespeichert?</summary><div class="a"><p><b>Nur auf diesem Handy.</b> Dienste, Wagen, Besonderheiten, Fundsachen und Fotos liegen im Speicher der App. Es gibt kein Konto und keine Cloud, niemand sonst kann deine Daten sehen. Kollegen mit der App haben jeweils nur ihre eigenen Daten.</p><p>Nur für das Wetter fragt die App einen Wetterdienst nach dem Wetter in Düsseldorf. Dabei wird nichts über dich übertragen.</p><p>Wichtig: Löschst du die App vom Home-Bildschirm, löscht das Handy auch die Daten. Mach deshalb regelmäßig eine Sicherung (Frage 10).</p></div></details>
-    <details><summary><span class="q">2</span>Wie lese ich meinen Monatsplan ein?</summary><div class="a"><ol><li>Den Dienstplan in Safari öffnen.</li><li>Auf „Teilen“ tippen, dann „In Dateien sichern“.</li><li>In der App: Betriebshof → Einlesen &amp; Übertragen → „Monatsplan einlesen“ → die PDF wählen. Seite 1 und 2 kannst du zusammen auswählen.</li><li>Prüfen und „In Kalender übernehmen“ tippen.</li></ol><p>Übernommen werden Plan, Dienstnummer, Anfang und Ende mit Ort sowie jede Fahrt mit Linie und Kurs, zeichengenau wie im Plan. Liest du einen Plan neu ein, bleiben Wagen, Besonderheiten, Überstunden und Fundsachen erhalten.</p></div></details>
+    <details><summary><span class="q">2</span>Wie lese ich meinen Monatsplan ein?</summary><div class="a"><ol><li>Den Dienstplan in Safari öffnen.</li><li>Auf „Teilen“ tippen, dann „In Dateien sichern“.</li><li>In der App: Betriebshof → Einlesen &amp; Übertragen → „Monatsplan einlesen“ → die PDF wählen. Seite 1 und 2 kannst du zusammen auswählen.</li><li>Prüfen und „In Kalender übernehmen“ tippen.</li></ol><p>Übernommen wird der komplette Tagesablauf zeichengenau wie im Plan: Plan, Dienstnummer, Anfang und Ende mit Ort, jede Fahrt mit Linie und Kurs sowie Wegezeit, Fülldienst und Sonderzeilen wie Schulungen. Liest du einen Plan neu ein, bleiben Wagen, Besonderheiten, Überstunden und Fundsachen erhalten.</p></div></details>
     <details><summary><span class="q">3</span>Wie lese ich die Jahresübersicht ein?</summary><div class="a"><p>Mit einer Jahresübersicht-Datei (z.&nbsp;B. „Jahresuebersicht-2027.json“): Betriebshof → Einlesen &amp; Übertragen → „Jahresübersicht einlesen“ → Datei wählen → übernehmen.</p><p>Im Kalender stehen dann die Kürzel wie -F4- oder 1748 als „geplant“, frn als „Frei“, Feiertage in Rot. Sobald der Monatsplan da ist, ersetzt er die Kürzel durch die echten Dienstzeiten.</p><p>Ohne Datei: „Kürzel von Hand eintragen“. Kürzel wählen, dann die Tage antippen.</p></div></details>
     <details><summary><span class="q">4</span>Wie trage ich Wagennummern ein?</summary><div class="a"><p>Tag im Kalender öffnen, unter „Wagen“ die Nummer eintippen und „Eintragen“ drücken. Per Sprache: ins Feld tippen und das Mikrofon der Tastatur nutzen.</p><p><b>Gekuppelte Züge:</b> mehrere Nummern mit Leerzeichen oder + eingeben, z.&nbsp;B. „4258 4103“. Bis zu drei Wagen.</p><p>Die App erkennt den Typ: <b>43xx = HF6</b>, <b>41xx und 42xx = B-Wagen</b>, <b>40xx = Stahlwagen</b>. HF6 lassen sich nur mit HF6 kuppeln, B-Wagen und Stahlwagen untereinander. Bei einer unmöglichen Kombination meldet sich die App.</p><p>Optional ordnest du den Wagen einer Linie und einem Kurs des Tages zu.</p></div></details>
     <details><summary><span class="q">5</span>Wie halte ich Besonderheiten, Überstunden und Fundsachen fest?</summary><div class="a"><p><b>Besonderheiten mit Tag:</b> In der Tagesansicht einen Tag antippen, z.&nbsp;B. <b>DEF Tür</b>. Es erscheint „Welcher Wagen?“: Wagen antippen oder Nummer eingeben. Dann nur noch kurz beschreiben, z.&nbsp;B. „Tür 3, Trittstufe geht nicht“, und „Speichern“. Fotos gehen auch.</p><p>Eigene Tags mit Farbe legst du unter Betriebshof → Einstellungen &amp; Sicherung an.</p><p><b>Überstunden:</b> kleines Häkchen „Überstunden“, Minuten (15) oder h:mm (1:30) eingeben.</p><p><b>Fundsache:</b> kleines Häkchen „Fundsache“. Es öffnet sich ein Fenster für Beschreibung, Foto, Uhrzeit, Wagen und „Abgegeben“.</p><p>Im Kalender zeigt ein gelber Punkt Besonderheiten, eine blaue Raute Fundsachen.</p></div></details>
@@ -299,6 +300,31 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .ed .full{grid-column:1/-1}
 .ed textarea{min-height:110px;font-family:"Barlow Condensed",sans-serif;font-size:18px}
 .quick{display:flex;gap:8px;flex-wrap:wrap}.quick button{flex:1 1 90px}
+/* kompakt */
+#vDay .sec{margin-top:14px}#vDay .sec h3{margin-bottom:6px}
+.dhead{margin:0 0 8px}.dhead .wdn{font-size:13px}.dhead .dt{font-size:22px}
+.disp{padding:12px 14px 12px;border-radius:18px}
+.dtop{margin:-4px -4px 2px 0;min-height:28px}
+.wxs svg{width:24px;height:24px}.wxs b{font-size:16px}.wxs small{font-size:10px}
+.times .tm{font-size:clamp(32px,10vw,46px)}.times .or{font-size:13px;margin-top:2px}.times .ar{font-size:18px;padding-bottom:18px}
+.stats{gap:6px;margin-top:10px}.st{padding:6px 8px;border-radius:10px}.st span{font-size:11px}.st b{font-size:20px}.st small{font-size:11px}
+.chips{gap:6px;margin-top:8px}.chip{font-size:13px;padding:3px 10px}
+.abw{font-size:30px}
+#vDay .box{padding:4px 12px;border-radius:16px}
+.fr{gap:10px;padding:6px 0}
+.lk{font-size:17px;padding:1px 8px;border-radius:8px}.lk small{font-size:12px}
+.lk.ar2{background:var(--bg2);color:var(--mute);font-family:Barlow,sans-serif;font-size:12px;font-weight:700;padding:4px 8px;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .ft{font-size:16px}.fr .fo{font-size:12px}
+.wl li{padding:6px 0}.wn{padding:2px 8px;border-radius:8px}.wn b{font-size:20px}.wn span{font-size:10px}
+.wrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px;margin-top:8px}
+.wrow input,.wrow select{min-height:40px;padding:6px 10px}.wrow button{min-height:40px;padding:0 12px}
+.wprev{font-size:13px;margin:4px 0 0;min-height:0}
+.minis{margin:4px 0 4px}.mini{min-height:36px;font-size:13px}
+.tagrow{margin:8px 0 6px}.tgb{min-height:32px;font-size:13px;padding:0 10px}
+#vDay .nf textarea{min-height:64px}
+.nt{padding:8px 0}.nt .nz{font-size:16px}
+#vDay .row{margin-top:8px}#vDay .row input,#vDay .row button{min-height:40px}
+#vDay .acts button{min-height:40px}
 .dtop{display:flex;justify-content:flex-end;margin:-6px -4px 6px 0;min-height:36px}
 .wxs{display:flex;align-items:center;gap:6px;text-align:right}
 .wxs svg{width:30px;height:30px}
@@ -686,6 +712,9 @@ function renderWx(){
 
 /* ---------- Tagesseite ---------- */
 const fLabel=f=>`Linie ${f.linie} · Kurs ${f.kurs}`;
+const artName=a=>String(a||'').replace(/Fuelldienst/gi,'Fülldienst');
+const ablaufOf=v=>v&&Array.isArray(v.ablauf)&&v.ablauf.length?v.ablauf:(v&&v.fahrten)||[];
+const artCat=a=>{const n=artName(a).toLowerCase();return n.startsWith('fülldienst')?'Fülldienst':n.startsWith('wegezeit')?'Wegezeit':'Sonstiges'};
 let urls=[];
 const wnHtml=nr=>`<span class="wn"><b>${esc(nr)}</b><span>${esc(wType(nr))}</span></span>`;
 function renderDay(){
@@ -709,16 +738,16 @@ function renderDay(){
   }else{
     h+=`<div class="disp"><div class="dtop" id="wxBox"></div><div class="abw c" style="font-size:30px">${v.ft?'Feiertag':'Kein Dienst eingetragen'}</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
   }
-  if(fahrten.length)h+=`<div class="sec"><h3>Linie und Kurs</h3><div class="box">${fahrten.map(f=>`<div class="fr"><span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span><span class="ft">${esc(f.anfang)} – ${esc(f.ende)}</span><span class="fo">${esc(f.startort)} → ${esc(f.endort)}</span></div>`).join('')}</div></div>`;
-  h+=`<div class="sec"><h3>Wagen</h3><div class="box" style="padding:8px 14px 14px">
-    ${wagen.length?`<ul class="wl">${wagen.map((w,j)=>`<li><div style="flex:1"><div class="nrs">${w.nrs.map(wnHtml).join('<span style="align-self:center;color:var(--mute)">+</span>')}</div>${w.zu?`<span class="zu">${esc(w.zu)}</span>`:''}</div><button type="button" class="x" data-wdel="${j}" aria-label="Wagen löschen">×</button></li>`).join('')}</ul>`:'<div class="empty">Noch kein Wagen eingetragen.</div>'}
-    <div class="row"><input id="wIn" type="text" autocomplete="off" enterkeyhint="done" placeholder="z. B. 4258" aria-label="Wagennummer">
-    ${fahrten.length?`<select id="wZu" aria-label="Zu Linie und Kurs"><option value="">Linie/Kurs</option>${fahrten.map((f,j)=>`<option value="${j}">${esc(f.linie)}/${esc(f.kurs)} · ${esc(f.anfang)}–${esc(f.ende)}</option>`).join('')}</select>`:''}
-    <button type="button" class="pri" id="wAdd">Eintragen</button></div>
-    <p class="wprev" id="wPrev"></p>
-    <p class="hint">Gekuppelt: mehrere Nummern mit Leerzeichen. Per Sprache: Mikrofon der Tastatur, z.&nbsp;B. „42 58“.</p></div></div>`;
+  const abl=ablaufOf(v);
+  if(abl.length)h+=`<div class="sec"><h3>Tagesablauf</h3><div class="box">${abl.map(f=>`<div class="fr">${f.linie?`<span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span>`:`<span class="lk ar2">${esc(artName(f.art))}</span>`}<span class="ft">${esc(f.anfang)} – ${esc(f.ende)}</span><span class="fo">${esc(f.startort)}${f.endort&&f.endort!==f.startort?' → '+esc(f.endort):''}</span></div>`).join('')}</div></div>`;
+  h+=`<div class="sec"><h3>Wagen</h3><div class="box" style="padding:6px 12px 10px">
+    ${wagen.length?`<ul class="wl">${wagen.map((w,j)=>`<li><div style="flex:1"><div class="nrs">${w.nrs.map(wnHtml).join('<span style="align-self:center;color:var(--mute)">+</span>')}</div>${w.zu?`<span class="zu">${esc(w.zu)}</span>`:''}</div><button type="button" class="x" data-wdel="${j}" aria-label="Wagen löschen">×</button></li>`).join('')}</ul>`:'<div class="empty" style="padding:8px 0 0">Noch kein Wagen. Gekuppelt: Nummern mit Leerzeichen.</div>'}
+    <div class="wrow"><input id="wIn" type="text" autocomplete="off" enterkeyhint="done" placeholder="z. B. 4258" aria-label="Wagennummer">
+    ${fahrten.length?`<select id="wZu" aria-label="Zu Linie und Kurs"><option value="">Linie/Kurs</option>${fahrten.map((f,j)=>`<option value="${j}">${esc(f.linie)}/${esc(f.kurs)} · ${esc(f.anfang)}</option>`).join('')}</select>`:'<span></span>'}
+    <button type="button" class="pri" id="wAdd">OK</button></div>
+    <p class="wprev" id="wPrev"></p></div></div>`;
   const thumbs=(fs,src,j)=>(fs||[]).length?`<div class="ph">${fs.map(id=>`<button type="button" data-ph="${esc(id)}" data-src2="${src}" data-n="${j}" aria-label="Foto ansehen"><img alt="" data-src="${esc(id)}"></button>`).join('')}</div>`:'';
-  h+=`<div class="sec"><h3>Besonderheiten</h3><div class="box" style="padding:10px 14px 14px">
+  h+=`<div class="sec"><h3>Besonderheiten</h3><div class="box" style="padding:8px 12px 10px">
     <div class="minis"><label class="mini"><input type="checkbox" id="ueCk"${ue?' checked':''}> Überstunden</label><label class="mini"><input type="checkbox" id="fuCk"${funde.length?' checked':''}> Fundsache</label></div>
     ${ue?`<div class="fz" id="ueShow"><span class="tg" style="--tc:var(--plus)">Überstunden</span><span class="ftx"><b class="plus">+${hm(ue)}</b> zum Konto</span><button type="button" class="lnk" id="ueEd">Ändern</button></div>`:''}
     <div id="ueRow" hidden><div class="row" style="margin-top:4px"><input id="ueIn" inputmode="numeric" placeholder="15 oder 1:30" value="${ue?esc(hm(ue)):''}" aria-label="Überstunden" autocomplete="off"><button type="button" class="pri" id="ueSave">Speichern</button></div><p class="err" id="ueErr"></p></div>
@@ -726,7 +755,7 @@ function renderDay(){
     ${notizen.map((n,j)=>`<div class="nt"><div class="nh"><span class="nz">${esc(n.zeit)}</span>${tagChip(n)}${n.wagen?`<span class="tag">Wagen ${esc(n.wagen)}</span>`:''}<span style="flex:1"></span><button type="button" class="x" data-ndel="${j}" aria-label="Eintrag löschen">×</button></div>${n.text?`<p>${esc(n.text)}</p>`:''}${thumbs(n.fotos,'n',j)}</div>`).join('')}
     <div class="tagrow">${TAGS().map(t=>`<button type="button" class="tgb" data-tag="${esc(t.id)}" style="--tc:${esc(t.color)}">${esc(t.name)}</button>`).join('')}</div>
     <div class="nsel" id="nSel"></div>
-    <div class="nf"><textarea id="nIn" placeholder="Was ist passiert? z. B. Tür 3, Trittstufe geht nicht" aria-label="Besonderheit"></textarea>
+    <div class="nf"><textarea id="nIn" placeholder="Was ist passiert? z. B. Tür 3, Trittstufe" aria-label="Besonderheit"></textarea>
     <div class="row"><input id="nZeit" type="time" aria-label="Uhrzeit" style="flex:0 1 130px"><button type="button" id="nPh">Foto</button><button type="button" class="pri" id="nAdd">Speichern</button></div>
     <input type="file" id="nFile" accept="image/*" multiple hidden>
     <div class="ph" id="nPrev"></div><p class="err" id="nErr"></p></div></div></div>`;
@@ -869,11 +898,11 @@ function editForm(v){
 }
 function bindEdit(){
   $('#eCan').onclick=()=>{editing=false;renderDay()};
-  $$('[data-q]').forEach(b=>b.onclick=()=>{const v=clone(days[sel]);Object.assign(v,{plan:b.dataset.q,ist:b.dataset.q,anfang:'',startort:'',ende:'',endort:'',fahrten:[]});editing=false;put(sel,v)});
+  $$('[data-q]').forEach(b=>b.onclick=()=>{const v=clone(days[sel]);Object.assign(v,{plan:b.dataset.q,ist:b.dataset.q,anfang:'',startort:'',ende:'',endort:'',fahrten:[]});delete v.ablauf;editing=false;put(sel,v)});
   $('#edf').onsubmit=e=>{e.preventDefault();const val=id=>$(id).value.trim();const fahrten=[];
     for(const r of $('#eF').value.split('\n').map(l=>l.trim()).filter(Boolean)){const p=r.split(/\s+/);if(p.length!==6){$('#eErr').textContent=`Diese Zeile braucht 6 Angaben: „${r}“`;return}fahrten.push({linie:p[0],kurs:p[1],anfang:p[2],startort:p[3],ende:p[4],endort:p[5]})}
     for(const [id,l] of [['#eAnf','Anfang'],['#eEnd','Ende']]){const x=val(id);if(x&&!isT(x)){$('#eErr').textContent=`${l} bitte als Uhrzeit, z. B. 05:51.`;return}}
-    const v=clone(days[sel]);Object.assign(v,{plan:val('#ePlan'),ist:val('#eIst'),anfang:val('#eAnf'),startort:val('#eSo'),ende:val('#eEnd'),endort:val('#eEo'),fahrten});
+    const v=clone(days[sel]);Object.assign(v,{plan:val('#ePlan'),ist:val('#eIst'),anfang:val('#eAnf'),startort:val('#eSo'),ende:val('#eEnd'),endort:val('#eEo'),fahrten});delete v.ablauf;
     editing=false;put(sel,v)};
 }
 
@@ -890,11 +919,12 @@ function periods(mode){
 }
 function keysOf(p){const ks=[];const ms=p.m==null?[...Array(12).keys()]:[p.m];for(const m of ms){const n=new Date(p.y,m+1,0).getDate();for(let d=1;d<=n;d++)ks.push(keyOf(p.y,m,d))}return ks}
 function statOf(p){
-  const r={saldo:0,cnt:0,ue:0,k:{frei:0,urlaub:0,krank:0,sonst:0,geplant:0},lines:{},plans:{},ists:{},wag:{},wtype:{HF6:0,'B-Wagen':0,Stahlwagen:0,unbekannt:0},funde:0,notes:0,dur:0};
+  const r={saldo:0,cnt:0,ue:0,k:{frei:0,urlaub:0,krank:0,sonst:0,geplant:0},lines:{},plans:{},ists:{},wag:{},wtype:{HF6:0,'B-Wagen':0,Stahlwagen:0,unbekannt:0},funde:0,notes:0,dur:0,cat:{Fülldienst:0,Wegezeit:0,Sonstiges:0},arts:{}};
   for(const k of keysOf(p)){const v=days[k];if(!v)continue;const i=info(v);
     r.ue+=i.ue||0;r.funde+=(v.funde||[]).length;r.notes+=(v.notizen||[]).length;
     if(i.kind==='dienst'){r.saldo+=i.base;r.cnt++;r.dur+=i.dur;
       if(v.plan)r.plans[v.plan]=(r.plans[v.plan]||0)+1;if(v.ist)r.ists[v.ist]=(r.ists[v.ist]||0)+1;
+      for(const a of ablaufOf(v)){if(a.linie||!isT(a.anfang)||!isT(a.ende))continue;const m=span(a.anfang,a.ende),n=artName(a.art)||'Sonstiges';r.cat[artCat(a.art)]+=m;r.arts[n]=(r.arts[n]||0)+m}
       const seen=new Set();for(const f of v.fahrten||[]){if(!isT(f.anfang)||!isT(f.ende))continue;const L=r.lines[f.linie]||(r.lines[f.linie]={min:0,days:0});L.min+=span(f.anfang,f.ende);if(!seen.has(f.linie)){L.days++;seen.add(f.linie)}}}
     else if(r.k[i.kind]!==undefined)r.k[i.kind]++;
     const dayW=new Set();for(const w of wagenOf(v))for(const n of w.nrs){if(dayW.has(n))continue;dayW.add(n);r.wag[n]=(r.wag[n]||0)+1;r.wtype[wType(n)]++}
@@ -947,6 +977,7 @@ function renderStatBody(updCards){
     ${tile('w:Stahlwagen','Stahlwagen',String(wt.Stahlwagen),'Einsätze')}
     ${tile('notes','Besonderh.',String(s.notes),'Einträge')}
     ${tile('funde','Fundsachen',String(s.funde),'Einträge')}
+    <button type="button" data-sd="extra" class="wide"><span class="l">Fülldienst, Wegezeit &amp; Sonstiges</span><b>${hm(s.cat['Fülldienst']+s.cat.Wegezeit+s.cat.Sonstiges)} h</b><span class="s">Fülldienst ${hm(s.cat['Fülldienst'])} · Wegezeit ${hm(s.cat.Wegezeit)} · Sonstiges ${hm(s.cat.Sonstiges)}</span></button>
   </div></div>`;
   $$('#stBody [data-sd]').forEach(b=>b.onclick=()=>openStatD(b.dataset.sd));
 }
@@ -956,6 +987,9 @@ function openStatD(kind){
   let T='',B='';
   if(kind==='lines'){T='Linien';const all=[...new Set([...LINES,...Object.keys(s.lines)])].sort((a,b)=>Number(a)-Number(b));
     B=`<div class="sec"><div class="box" style="padding:8px 14px">${bars(all.map(l=>{const L=s.lines[l]||{min:0,days:0};return[l,L.min,`<b>${hm(L.min)} h</b> · ${L.days} Tag${L.days===1?'':'e'}`]}))}</div></div><p class="hint">Stunden = Fahrtzeit laut Plan auf der jeweiligen Linie.</p>`}
+  else if(kind==='extra'){T='Fülldienst, Wegezeit & Sonstiges';const ar=Object.entries(s.arts).sort((a,b)=>b[1]-a[1]);
+    B=`<div class="sec"><div class="kp"><div><span>Fülldienst</span><b>${hm(s.cat['Fülldienst'])}</b></div><div><span>Wegezeit</span><b>${hm(s.cat.Wegezeit)}</b></div><div><span>Sonstiges</span><b>${hm(s.cat.Sonstiges)}</b></div></div></div>
+      <div class="sec"><div class="box" style="padding:8px 14px">${ar.length?bars(ar.map(([n,v])=>[n,v,`<b>${hm(v)} h</b>`])):'<div class="empty">Keine solchen Zeiten. Lies den Monatsplan neu ein, damit der ganze Tagesablauf übernommen wird.</div>'}</div></div>`}
   else if(kind==='plans'){T='Dienste (Plan)';B=`<div class="sec"><div class="box" style="padding:8px 14px">${Object.keys(s.plans).length?bars(top(s.plans,99).map(([n,v])=>[n,v,`<b>${v}×</b>`])):'<div class="empty">Keine Dienste in diesem Zeitraum.</div>'}</div></div>`}
   else if(kind==='ists'){T='Dienstnummern';B=`<div class="sec"><div class="box" style="padding:8px 14px">${Object.keys(s.ists).length?bars(top(s.ists,99).map(([n,v])=>[n,v,`<b>${v}×</b>`])):'<div class="empty">Keine Dienste in diesem Zeitraum.</div>'}</div></div>`}
   else if(kind==='wagen'||kind.startsWith('w:')){const ty=kind.startsWith('w:')?kind.slice(2):null;T=ty||'Wagen';
@@ -1040,7 +1074,7 @@ function renderImp(){
   $('#iM').onchange=e=>{p.m=Number(e.target.value);renderImp()};
   $('#iY').onchange=e=>{p.y=Number(e.target.value);renderImp()};
   $('#iOk').onclick=()=>{const on=$$('#iBody [data-i]').filter(c=>c.checked).map(c=>p.list[Number(c.dataset.i)]);
-    for(const t of on){const k=keyOf(p.y,p.m,t.tag),old=days[k]||{};days[k]={...old,plan:t.plan,ist:t.ist,anfang:t.anfang,startort:t.startort,ende:t.ende,endort:t.endort,fahrten:t.fahrten}}
+    for(const t of on){const k=keyOf(p.y,p.m,t.tag),old=days[k]||{};days[k]={...old,plan:t.plan,ist:t.ist,anfang:t.anfang,startort:t.startort,ende:t.ende,endort:t.endort,fahrten:t.fahrten,ablauf:t.ablauf||[]}}
     saveAll();view={y:p.y,m:p.m};pending=null;show('vCal');note(`${on.length} Tage übernommen.`)};
 }
 $('#iBack').onclick=()=>{pending=null;back()};
@@ -1113,7 +1147,7 @@ function eventOf(k,v){
     const title=`Dienst ${v.ist||v.plan||''}`.trim()+(fs.length?' · '+fs.join(', '):'');
     const t1=v.anfang.padStart(5,'0').replace(':',''),t2=v.ende.padStart(5,'0').replace(':','');
     const endK=toMin(v.ende)<toMin(v.anfang)?nextDay(k):k;
-    const desc=[v.plan?'Plan '+v.plan:'',v.ft?'Feiertag':'',...(v.fahrten||[]).map(f=>`Linie ${f.linie} Kurs ${f.kurs}: ${f.anfang} ${f.startort} – ${f.ende} ${f.endort}`)].filter(Boolean).join('\n');
+    const desc=[v.plan?'Plan '+v.plan:'',v.ft?'Feiertag':'',...ablaufOf(v).map(f=>`${f.linie?`Linie ${f.linie} Kurs ${f.kurs}`:artName(f.art)}: ${f.anfang} ${f.startort} – ${f.ende} ${f.endort}`)].filter(Boolean).join('\n');
     return{title,start:`DTSTART:${dstr(k)}T${t1}00`,end:`DTEND:${dstr(endK)}T${t2}00`,loc:`${v.startort||''} → ${v.endort||''}`,desc};
   }
   let title=i.kind==='frei'||i.kind==='urlaub'||i.kind==='krank'?KIND[i.kind]:String(i.code||i.label);

@@ -74,10 +74,14 @@ async function parseDienstplanPdf(buf){
       if(dm){
         cur=null;
         if(!r.plan&&!r.ist&&!r.anfang)continue;
-        cur={tag:Number(dm[1]),plan:r.plan||'',ist:r.ist||'',anfang:r.anfang||'',startort:r.startort||'',ende:r.ende||'',endort:r.endort||'',fahrten:[]};
+        cur={tag:Number(dm[1]),plan:r.plan||'',ist:r.ist||'',anfang:r.anfang||'',startort:r.startort||'',ende:r.ende||'',endort:r.endort||'',fahrten:[],ablauf:[]};
         tage.push(cur);
       }else if(cur&&r.linie&&r.kurs){
-        cur.fahrten.push({linie:r.linie,kurs:r.kurs,anfang:r.anfang||'',startort:r.startort||'',ende:r.ende||'',endort:r.endort||''});
+        const f={linie:r.linie,kurs:r.kurs,anfang:r.anfang||'',startort:r.startort||'',ende:r.ende||'',endort:r.endort||''};
+        cur.fahrten.push(f);cur.ablauf.push(f);
+      }else if(cur&&r.anfang&&r.ende){
+        const art=String(r.beschreibung||'').split(';')[0].trim()||'Sonstiges';
+        cur.ablauf.push({art,anfang:r.anfang,startort:r.startort||'',ende:r.ende,endort:r.endort||''});
       }
     }
   }

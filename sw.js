@@ -1,4 +1,4 @@
-const C='dienste-v5';
+const C='dienste-v6';
 const CORE=['./','./index.html','./pdfparse.js','./manifest.webmanifest','./kasi-icon-180.png','./kasi-icon-192.png','./kasi-icon-512.png','./splash.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
