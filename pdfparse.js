@@ -56,6 +56,7 @@ const HEAD=['Datum','Plan','Ist','Linie','Kurs','Anfang','Ort','Ende','Ort','Bes
 async function parseDienstplanPdf(buf){
   const pages=await pdfItems(buf);
   let monat=null,jahr=null;const tage=[];
+  let cur=null; // gilt über Seitenwechsel hinweg
   const MONS=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
   for(const items of pages){
     for(const it of items){const h=/Dienstplan\s+(\S+)\s+(\d{4})/i.exec(it.s);if(h&&monat==null){const i=MONS.indexOf(h[1].toLowerCase());if(i>=0){monat=i;jahr=Number(h[2])}}}
@@ -68,7 +69,6 @@ async function parseDienstplanPdf(buf){
     const rows=new Map();
     items.filter(i=>i.y<hy.y-1).forEach(i=>{const key=Math.round(i.y*2)/2;let r=[...rows.keys()].find(y=>Math.abs(y-key)<1.5);if(r===undefined){r=key;rows.set(r,{})}const c=col(i.x);if(c>=0){const o=rows.get(r);o[COLS[c]]=o[COLS[c]]?o[COLS[c]]+' '+i.s:i.s}});
     const sorted=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(e=>e[1]);
-    let cur=null;
     for(const r of sorted){
       const dm=r.datum&&/^(\d{1,2})\./.exec(r.datum);
       if(dm){

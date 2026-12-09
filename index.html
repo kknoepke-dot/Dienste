@@ -300,6 +300,9 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .ed .full{grid-column:1/-1}
 .ed textarea{min-height:110px;font-family:"Barlow Condensed",sans-serif;font-size:18px}
 .quick{display:flex;gap:8px;flex-wrap:wrap}.quick button{flex:1 1 90px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) 36px;gap:6px;margin-top:6px}
+.erow input{min-height:42px;padding:6px 8px;text-align:center}
+.erow .x{min-width:36px;padding:0}
 /* kompakt */
 #vDay .sec{margin-top:14px}#vDay .sec h3{margin-bottom:6px}
 .dhead{margin:0 0 8px}.dhead .wdn{font-size:13px}.dhead .dt{font-size:22px}
@@ -526,7 +529,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 </style>
 <div class="lb" id="lb" hidden><div class="bar2"><button type="button" id="lbDel">Foto löschen</button><button type="button" id="lbX">Schließen</button></div><img id="lbImg" alt="Foto"></div>
 
-<script src="pdfparse.js"></script>
+<script src="pdfparse.js?v=8"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -581,6 +584,8 @@ function parseZug(s){
   if(groups.every(g=>g.length===4))nrs=groups;
   else{const all=groups.join('');if(all.length&&all.length%4===0)for(let i=0;i<all.length;i+=4)nrs.push(all.slice(i,i+4));else return{err:all.length?'Bitte 4-stellige Wagennummern eingeben.':''}}
   if(nrs.length>3)return{err:'Höchstens drei Wagen pro Zug.'};
+  const bad=nrs.filter(n=>!/^4[0-3]\d\d$/.test(n));
+  if(bad.length)return{err:`${bad.join(', ')} gibt es nicht. Erlaubt sind 40xx, 41xx, 42xx und 43xx.`};
   const types=nrs.map(wType),fs=new Set(types.map(fam).filter(f=>f!=='?'));
   if(fs.size>1)return{nrs,types,err:'HF6 lassen sich nicht mit B-Wagen oder Stahlwagen kuppeln. Tippfehler?'};
   return{nrs,types,warn:types.includes('unbekannt')?'Unbekannter Wagentyp, bitte prüfen.':''};
@@ -739,7 +744,7 @@ function renderDay(){
     h+=`<div class="disp"><div class="dtop" id="wxBox"></div><div class="abw c" style="font-size:30px">${v.ft?'Feiertag':'Kein Dienst eingetragen'}</div><div style="color:#9fb0bf">Lies den Dienstplan ein oder trag den Tag unten über „Tag bearbeiten“ ein.</div></div>`;
   }
   const abl=ablaufOf(v);
-  if(abl.length)h+=`<div class="sec"><h3>Tagesablauf</h3><div class="box">${abl.map(f=>`<div class="fr">${f.linie?`<span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span>`:`<span class="lk ar2">${esc(artName(f.art))}</span>`}<span class="ft">${esc(f.anfang)} – ${esc(f.ende)}</span><span class="fo">${esc(f.startort)}${f.endort&&f.endort!==f.startort?' → '+esc(f.endort):''}</span></div>`).join('')}</div></div>`;
+  if(abl.length)h+=`<div class="sec"><h3>Tagesablauf</h3><div class="box">${abl.map(f=>`<div class="fr">${f.linie?`<span class="lk">${esc(f.linie)}<small>/ ${esc(f.kurs)}</small></span>`:`<span class="lk ar2">${esc(artName(f.art))}</span>`}<span class="ft">${f.anfang||f.ende?`${esc(f.anfang)} – ${esc(f.ende)}`:''}</span><span class="fo">${esc(f.startort)}${f.endort&&f.endort!==f.startort?' → '+esc(f.endort):''}</span></div>`).join('')}</div></div>`;
   h+=`<div class="sec"><h3>Wagen</h3><div class="box" style="padding:6px 12px 10px">
     ${wagen.length?`<ul class="wl">${wagen.map((w,j)=>`<li><div style="flex:1"><div class="nrs">${w.nrs.map(wnHtml).join('<span style="align-self:center;color:var(--mute)">+</span>')}</div>${w.zu?`<span class="zu">${esc(w.zu)}</span>`:''}</div><button type="button" class="x" data-wdel="${j}" aria-label="Wagen löschen">×</button></li>`).join('')}</ul>`:'<div class="empty" style="padding:8px 0 0">Noch kein Wagen. Gekuppelt: Nummern mit Leerzeichen.</div>'}
     <div class="wrow"><input id="wIn" type="text" autocomplete="off" enterkeyhint="done" placeholder="z. B. 4258" aria-label="Wagennummer">
@@ -873,9 +878,11 @@ $('#fFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';fo
 $('#fSave').onclick=async()=>{
   const text=$('#fText').value.trim();
   if(!text&&!fPhotos.length&&!fOld.length){$('#fErr').textContent='Beschreib die Fundsache oder füg ein Foto hinzu.';return}
+  const fw0=$('#fWagen').value.trim();if(fw0&&!/^4[0-3]\d\d$/.test(fw0)){$('#fErr').textContent='Wagennummer bitte als 40xx, 41xx, 42xx oder 43xx.';return}
   const ids=[...fOld];for(const b of fPhotos){const id=newId('p');await putPhoto(id,b);ids.push(id)}
   const v=clone(days[sel]);v.funde=v.funde||[];
-  const e={zeit:$('#fZeit').value||'',text,wagen:$('#fWagen').value.trim(),abg:$('#fAbg').checked,fotos:ids};
+  const fw=$('#fWagen').value.trim();if(fw&&!/^4[0-3]\d\d$/.test(fw)){$('#fErr').textContent='Wagennummer bitte als 40xx, 41xx, 42xx oder 43xx.';return}
+  const e={zeit:$('#fZeit').value||'',text,wagen:fw,abg:$('#fAbg').checked,fotos:ids};
   if(fIdx>=0)v.funde[fIdx]=e;else v.funde.push(e);
   fPhotos=[];days[sel]=v;saveAll();back();
 };
@@ -884,25 +891,38 @@ $('#fDel').onclick=()=>{const b=$('#fDel');if(!b.dataset.sure){b.dataset.sure='1
 $('#fBack').onclick=()=>{fPhotos=[];back()};
 
 /* ---------- Tag bearbeiten ---------- */
+function fRow(f){f=f||{};return `<div class="erow" data-so="${esc(f.startort||'')}" data-eo="${esc(f.endort||'')}"><input class="eL" value="${esc(f.linie||'')}" placeholder="Linie" inputmode="numeric" aria-label="Linie" autocomplete="off"><input class="eK" value="${esc(f.kurs||'')}" placeholder="Kurs" inputmode="numeric" aria-label="Kurs" autocomplete="off"><input class="eV" value="${esc(f.anfang||'')}" placeholder="von" inputmode="numeric" aria-label="von" autocomplete="off"><input class="eB" value="${esc(f.ende||'')}" placeholder="bis" inputmode="numeric" aria-label="bis" autocomplete="off"><button type="button" class="x eX" aria-label="Fahrt entfernen">×</button></div>`}
+const fixT=s=>{s=String(s||'').trim().replace(/[.,]/,':');if(/^\d{3,4}$/.test(s))s=s.padStart(4,'0').replace(/(\d\d)(\d\d)/,'$1:$2');if(/^\d:\d\d$/.test(s))s='0'+s;return s};
 function editForm(v){
-  const fl=(v.fahrten||[]).map(f=>[f.linie,f.kurs,f.anfang,f.startort,f.ende,f.endort].join(' ')).join('\n');
+  const rows=(v.fahrten||[]).length?v.fahrten.map(fRow).join(''):fRow();
   const inp=(id,l,val,ph)=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}" autocomplete="off" autocapitalize="off"></div>`;
   return `<div class="sec" style="margin-top:0"><h3>Schnell eintragen</h3><div class="quick"><button type="button" data-q="frn">Frei</button><button type="button" data-q="url">Urlaub</button><button type="button" data-q="krb">Krank</button></div></div>
-  <form id="edf" class="sec"><h3>Dienst</h3><div class="box"><div class="ed">
-  ${inp('ePlan','Plan',v.plan,'z. B. -T1- oder url')}${inp('eIst','Ist (Dienstnummer)',v.ist,'z. B. 807609')}
-  ${inp('eAnf','Anfang',v.anfang,'05:51')}${inp('eSo','Ort (Start)',v.startort,'H')}
-  ${inp('eEnd','Ende',v.ende,'13:41')}${inp('eEo','Ort (Ende)',v.endort,'HHO04')}
-  <div class="full"><label for="eF">Linie Kurs Anfang Ort Ende Ort – eine Zeile pro Fahrt</label><textarea id="eF" placeholder="76 9 05:51 H 06:28 HAZ01" autocapitalize="off">${esc(fl)}</textarea></div>
+  <form id="edf" class="sec"><h3>Dienst · alles freiwillig</h3><div class="box"><div class="ed">
+  ${inp('eAnf','Anfang',v.anfang,'05:51')}${inp('eEnd','Ende',v.ende,'13:41')}
+  ${inp('eSo','Ort (Start)',v.startort,'H')}${inp('eEo','Ort (Ende)',v.endort,'HHO04')}
+  ${inp('ePlan','Plan',v.plan,'z. B. -T1-')}${inp('eIst','Dienstnummer',v.ist,'z. B. 807609')}
+  <div class="full"><label>Fahrten: Linie · Kurs · von · bis (nur Linie und Kurs reichen)</label><div id="eRows">${rows}</div>
+  <button type="button" id="eAddR" style="margin-top:6px;min-height:40px">+ Fahrt</button></div>
   </div></div><p class="err" id="eErr"></p>
   <div class="acts"><button class="pri" type="submit">Speichern</button><button type="button" id="eCan">Abbrechen</button></div></form>`;
 }
 function bindEdit(){
   $('#eCan').onclick=()=>{editing=false;renderDay()};
   $$('[data-q]').forEach(b=>b.onclick=()=>{const v=clone(days[sel]);Object.assign(v,{plan:b.dataset.q,ist:b.dataset.q,anfang:'',startort:'',ende:'',endort:'',fahrten:[]});delete v.ablauf;editing=false;put(sel,v)});
-  $('#edf').onsubmit=e=>{e.preventDefault();const val=id=>$(id).value.trim();const fahrten=[];
-    for(const r of $('#eF').value.split('\n').map(l=>l.trim()).filter(Boolean)){const p=r.split(/\s+/);if(p.length!==6){$('#eErr').textContent=`Diese Zeile braucht 6 Angaben: „${r}“`;return}fahrten.push({linie:p[0],kurs:p[1],anfang:p[2],startort:p[3],ende:p[4],endort:p[5]})}
-    for(const [id,l] of [['#eAnf','Anfang'],['#eEnd','Ende']]){const x=val(id);if(x&&!isT(x)){$('#eErr').textContent=`${l} bitte als Uhrzeit, z. B. 05:51.`;return}}
-    const v=clone(days[sel]);Object.assign(v,{plan:val('#ePlan'),ist:val('#eIst'),anfang:val('#eAnf'),startort:val('#eSo'),ende:val('#eEnd'),endort:val('#eEo'),fahrten});delete v.ablauf;
+  const bindX=()=>$$('#eRows .eX').forEach(b=>b.onclick=()=>{b.closest('.erow').remove();if(!$$('#eRows .erow').length)$('#eRows').insertAdjacentHTML('beforeend',fRow());bindX()});
+  bindX();
+  $('#eAddR').onclick=()=>{$('#eRows').insertAdjacentHTML('beforeend',fRow());bindX();const r=$$('#eRows .erow');r[r.length-1].querySelector('.eL').focus()};
+  $('#edf').onsubmit=e=>{e.preventDefault();const val=id=>$(id).value.trim();
+    const an=fixT(val('#eAnf')),en=fixT(val('#eEnd'));
+    for(const [x,l] of [[an,'Anfang'],[en,'Ende']])if(x&&!isT(x)){$('#eErr').textContent=`${l} bitte als Uhrzeit, z. B. 05:51.`;return}
+    const fahrten=[];
+    for(const r of $$('#eRows .erow')){const L=r.querySelector('.eL').value.trim(),K=r.querySelector('.eK').value.trim(),V=fixT(r.querySelector('.eV').value),B=fixT(r.querySelector('.eB').value);
+      if(!L&&!K&&!V&&!B)continue;
+      if((V&&!isT(V))||(B&&!isT(B))){$('#eErr').textContent='Zeiten bei den Fahrten bitte als Uhrzeit, z. B. 05:51.';return}
+      fahrten.push({linie:L,kurs:K,anfang:V,startort:r.dataset.so||'',ende:B,endort:r.dataset.eo||''})}
+    const v=clone(days[sel]);const old=Array.isArray(v.ablauf)?v.ablauf.filter(a=>!a.linie):[];
+    Object.assign(v,{plan:val('#ePlan'),ist:val('#eIst'),anfang:an,startort:val('#eSo'),ende:en,endort:val('#eEo'),fahrten});
+    if(old.length){const t=a=>isT(a.anfang)?toMin(a.anfang):9999;v.ablauf=[...old,...fahrten].sort((a,b)=>t(a)-t(b))}else delete v.ablauf;
     editing=false;put(sel,v)};
 }
 
@@ -1147,7 +1167,7 @@ function eventOf(k,v){
     const title=`Dienst ${v.ist||v.plan||''}`.trim()+(fs.length?' · '+fs.join(', '):'');
     const t1=v.anfang.padStart(5,'0').replace(':',''),t2=v.ende.padStart(5,'0').replace(':','');
     const endK=toMin(v.ende)<toMin(v.anfang)?nextDay(k):k;
-    const desc=[v.plan?'Plan '+v.plan:'',v.ft?'Feiertag':'',...ablaufOf(v).map(f=>`${f.linie?`Linie ${f.linie} Kurs ${f.kurs}`:artName(f.art)}: ${f.anfang} ${f.startort} – ${f.ende} ${f.endort}`)].filter(Boolean).join('\n');
+    const desc=[`${v.anfang} ${v.startort||''} – ${v.ende} ${v.endort||''}`,...(v.fahrten||[]).filter(f=>f.linie).map(f=>`Linie ${f.linie} / Kurs ${f.kurs}: ${f.anfang} – ${f.ende}`)].join('\n');
     return{title,start:`DTSTART:${dstr(k)}T${t1}00`,end:`DTEND:${dstr(endK)}T${t2}00`,loc:`${v.startort||''} → ${v.endort||''}`,desc};
   }
   let title=i.kind==='frei'||i.kind==='urlaub'||i.kind==='krank'?KIND[i.kind]:String(i.code||i.label);
@@ -1177,7 +1197,7 @@ $('#bIcs').onclick=()=>{
   const evs=[];sel2.forEach(([y,m])=>evs.push(...evsFor(y,m,all).evs));if(!evs.length)return;
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//by Kasi//Dienstkalender//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  for(const {k,ev,seq} of evs){L.push('BEGIN:VEVENT',`UID:${k}@dienstkalender-kasi`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,ev.start,ev.end,fold('SUMMARY:'+icsEsc(ev.title)));
+  for(const {k,ev,seq} of evs){L.push('BEGIN:VEVENT',`UID:${k}${ev.start.includes('VALUE=DATE')?'':'-dienst'}@dienstkalender-kasi`,`DTSTAMP:${stamp}`,`SEQUENCE:${seq}`,ev.start,ev.end,fold('SUMMARY:'+icsEsc(ev.title)));
     if(ev.loc&&ev.loc!==' → ')L.push(fold('LOCATION:'+icsEsc(ev.loc)));if(ev.desc)L.push(fold('DESCRIPTION:'+icsEsc(ev.desc)));
     if(ev.start.includes('VALUE=DATE'))L.push('TRANSP:TRANSPARENT');L.push('END:VEVENT')}
   L.push('END:VCALENDAR');
