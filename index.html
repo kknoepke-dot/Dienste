@@ -94,7 +94,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .mh h2{flex:1;margin:0;font-size:26px;line-height:1.05;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wd,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .wd div{text-align:center;font-size:13px;color:var(--mute);padding-bottom:4px}
-.d{position:relative;min-height:64px;border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.d{position:relative;min-height:40px;border-radius:12px;background:var(--bg);border:1px solid transparent;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
 .d.out{visibility:hidden}
 .d .n{font-weight:600;font-size:17px;line-height:1.1}
 .d .t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;line-height:1;color:var(--acc);white-space:nowrap}
@@ -108,10 +108,26 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 .d:active{transform:scale(.96)}
 .k-dienst{background:var(--acc)}.k-frei{background:var(--frei)}.k-urlaub{background:var(--url)}.k-krank{background:var(--krk)}.k-sonst{background:var(--mute)}
 .k-geplant{background:transparent;border:1px dashed var(--acc);height:4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 4px 0;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 2px 0;font-size:11px;color:var(--mute)}
 .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
 .legend b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--note);margin-right:6px}
 .legend u{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:var(--fund);margin-right:7px}
+.nx{margin-top:14px}
+.nx h3{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 6px 4px}
+.nxl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 12px}
+.nxr{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;min-height:48px}
+.nxr:last-child{border-bottom:0}
+.nxr .dd{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;line-height:1.05;white-space:nowrap}
+.nxr .dd small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.nxr .mid2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.nxr .tm2{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:600;white-space:nowrap}
+.nxr .tm2 span{color:var(--mute);font-weight:500;font-size:14px}
+.nxr .lks{display:flex;gap:4px;flex-wrap:wrap}
+.nxr .lks b{background:var(--acc);color:#fff;border-radius:7px;padding:1px 7px;font-family:"Barlow Condensed",sans-serif;font-size:15px;white-space:nowrap}
+.nxr.off .tm2{color:var(--mute);font-family:Barlow,sans-serif;font-size:14px;font-weight:500}
+.nxr.past{opacity:.55}
+.nxr.today .dd{color:var(--acc)}
+.nxr.today .dd small{color:var(--acc)}
 .sum{margin-top:14px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;width:100%;text-align:left;min-height:84px}
 .sum .big{font-size:44px;font-weight:700;line-height:1}
 .sum .lab{flex:1;font-size:15px;color:var(--mute);line-height:1.35}
@@ -127,7 +143,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     <div class="days" id="days"></div>
     <div class="legend"><span><i class="k-dienst"></i>Dienst</span><span><i class="k-frei"></i>Frei</span><span><i class="k-urlaub"></i>Urlaub</span><span><i class="k-krank"></i>Krank</span><span><i class="k-sonst"></i>Sonstiges</span><span><i class="k-geplant"></i>Geplant</span><span><b></b>Besonderheit</span><span><u></u>Fundsache</span><span style="color:var(--minus)">Rot = Feiertag</span></div>
   </div>
-  <button type="button" class="sum" id="bSum"><span class="big c" id="sumV">±0:00</span><span class="lab" id="sumL"></span><span class="go">›</span></button>
+  <div class="nx"><h3>Nächste Tage</h3><div class="nxl" id="nxList"></div></div>
 </div>
 </section>
 
@@ -205,6 +221,12 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
 <!-- ===== Betriebshof ===== -->
 <section class="view tab" id="vHof" hidden>
 <style>
+.faqw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:60px;font-weight:600;font-size:17px}
+.faqw>summary::-webkit-details-marker{display:none}
+.faqw>summary span{margin-left:auto}
+.faqw>summary::after{content:"›";font-size:22px;color:var(--mute);transition:transform .2s}
+.faqw[open]>summary::after{transform:rotate(90deg)}
+.faqw[open]>summary{margin-bottom:8px}
 .faq{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .faq details{border-bottom:1px solid var(--line)}
 .faq details:last-child{border-bottom:0}
@@ -222,7 +244,7 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     <button type="button" class="tile" id="bLoad"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><span><b>Einlesen &amp; Übertragen</b><span class="s">Monatsplan, Jahresübersicht, Kürzel von Hand, Dienste in den Kalender</span></span><span class="go">›</span></button>
     <button type="button" class="tile" id="bSet"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span><b>Einstellungen &amp; Sicherung</b><span class="s">Soll-Zeit, Pause, Sicherung erstellen und laden</span></span><span class="go">›</span></button>
   </div>
-  <div class="sec"><h3>Fragen &amp; Antworten</h3>
+  <details class="faqw sec"><summary>Fragen &amp; Antworten<span class="mute small" style="font-weight:500">10 Fragen</span></summary>
   <div class="faq">
     <details><summary><span class="q">1</span>Wo werden meine Daten gespeichert?</summary><div class="a"><p><b>Nur auf diesem Handy.</b> Dienste, Wagen, Besonderheiten, Fundsachen und Fotos liegen im Speicher der App. Es gibt kein Konto und keine Cloud, niemand sonst kann deine Daten sehen. Kollegen mit der App haben jeweils nur ihre eigenen Daten.</p><p>Nur für das Wetter fragt die App einen Wetterdienst nach dem Wetter in Düsseldorf. Dabei wird nichts über dich übertragen.</p><p>Wichtig: Löschst du die App vom Home-Bildschirm, löscht das Handy auch die Daten. Mach deshalb regelmäßig eine Sicherung (Frage 10).</p></div></details>
     <details><summary><span class="q">2</span>Wie lese ich meinen Monatsplan ein?</summary><div class="a"><ol><li>Den Dienstplan in Safari öffnen.</li><li>Auf „Teilen“ tippen, dann „In Dateien sichern“.</li><li>In der App: Betriebshof → Einlesen &amp; Übertragen → „Monatsplan einlesen“ → die PDF wählen. Seite 1 und 2 kannst du zusammen auswählen.</li><li>Prüfen und „In Kalender übernehmen“ tippen.</li></ol><p>Übernommen wird der komplette Tagesablauf zeichengenau wie im Plan: Plan, Dienstnummer, Anfang und Ende mit Ort, jede Fahrt mit Linie und Kurs sowie Wegezeit, Fülldienst und Sonderzeilen wie Schulungen. Liest du einen Plan neu ein, bleiben Wagen, Besonderheiten, Überstunden und Fundsachen erhalten.</p></div></details>
@@ -234,8 +256,8 @@ input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line
     <details><summary><span class="q">8</span>Wie suche ich nach Wagen, Linien, Defekten?</summary><div class="a"><p>Im Kalender oben auf die <b>Lupe</b> tippen. Du kannst nach einer <b>Wagennummer</b> (z.&nbsp;B. 4258), einer <b>Linie</b> (z.&nbsp;B. 76), einem <b>Dienst</b> (z.&nbsp;B. 807609 oder -T1-) oder nach Text suchen (z.&nbsp;B. „Störung“ oder „Rucksack“).</p><p>Unter dem Suchfeld stehen deine <b>Tags</b>. Tipp z.&nbsp;B. auf <b>DEF Tür</b>, dann siehst du alle Türdefekte mit Datum und Wagen und welche Wagen am häufigsten betroffen waren. Treffer antippen öffnet den Tag.</p></div></details>
     <details><summary><span class="q">9</span>Was zeigt mir die Statistik?</summary><div class="a"><p>Oben steht das Plus/Minus für den Monat oder das Jahr. Wischen wechselt den Zeitraum, der Schalter oben wechselt zwischen Monat und Jahr. Antippen zeigt die einzelnen Tage.</p><p>Darunter die Zahlen auf einen Blick (Diensttage, Arbeitszeit, Überstunden, Frei, Urlaub, Krank) und Kacheln für Linien, Dienste, Dienstnummern, Wagen, HF6, B-Wagen, Stahlwagen, Besonderheiten und Fundsachen. <b>Kachel antippen</b> öffnet die Details, z.&nbsp;B. Stunden je Linie oder alle Fundsachen mit Datum. Ein Eintrag dort führt direkt zum Tag.</p></div></details>
     <details><summary><span class="q">10</span>Wie mache ich eine Sicherung, und warum?</summary><div class="a"><p>Alle Daten liegen nur auf dem Handy. Geht das Handy verloren oder wird die App gelöscht, sind sie weg, wenn es keine Sicherung gibt.</p><ol><li>Betriebshof → Einstellungen &amp; Sicherung → „Sicherung erstellen“.</li><li>„In Dateien sichern“ wählen, am besten in iCloud Drive.</li></ol><p>Wiederherstellen: dort „Sicherung laden“ und die Datei wählen. Fotos sind in der Sicherung enthalten. Am besten einmal im Monat machen.</p></div></details>
-  </div></div>
-  <p class="small mute" style="text-align:center;margin-top:22px">Tipp: Vom linken Rand nach rechts wischen geht zurück. Über den Kalender wischen wechselt den Monat.<br>Mein Dienstkalender · by Kasi</p>
+  </div></details>
+  <p class="small mute" style="text-align:center;margin-top:22px">Tipp: Vom linken Rand nach rechts wischen geht zurück. Über den Kalender wischen wechselt den Monat.<br>Mein Dienstkalender · by Kasi · <b id="appVer">Version 9</b></p>
 </div>
 </section>
 
@@ -656,9 +678,7 @@ function renderCal(){
   for(let d=1;d<=n;d++){
     const k=keyOf(view.y,view.m,d),v=days[k],i=info(v),wd=new Date(view.y,view.m,d).getDay();
     let t='';
-    if(i.kind==='dienst')t=`<span class="t">${esc(v.anfang)}</span>`;
-    else if(i.kind==='geplant')t=`<span class="t g">${esc(String(i.label).slice(0,6))}</span>`;
-    else if(i.kind!=='leer')t=`<span class="k">${esc(i.kind==='sonst'?String(i.label).slice(0,6):KIND[i.kind])}</span>`;
+    t='';
     const dot=v&&v.notizen&&v.notizen.length?'<span class="dot"></span>':'';
     const fd=v&&v.funde&&v.funde.length?'<span class="fd"></span>':'';
     const bar=i.kind!=='leer'?`<span class="bar k-${i.kind}"></span>`:'';
@@ -667,8 +687,19 @@ function renderCal(){
   }
   $('#days').innerHTML=h;
   const st=monthStats(view.y,view.m);
-  const sv=$('#sumV');sv.textContent=st.cnt||st.ue?sg(st.saldo):'±0:00';sv.className='big c '+cls(st.saldo);
-  $('#sumL').innerHTML=`<b>${MON[view.m]}: Plus/Minus</b>${st.cnt?`${st.cnt} Diensttag${st.cnt===1?'':'e'}${st.ue?' · inkl. '+sg(st.ue)+' Überstunden':''} · Statistik`:'Noch keine Dienste in diesem Monat'}`;
+  renderNext();
+}
+
+function renderNext(){
+  const el=$('#nxList');if(!el)return;let h='';
+  for(let o=-1;o<=14;o++){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o);const k=keyOf(t.getFullYear(),t.getMonth(),t.getDate()),v=days[k],i=info(v);
+    const dd=`${WDS[t.getDay()]} ${pad(t.getDate())}.${pad(t.getMonth()+1)}.<small>${o===0?'heute':o===1?'morgen':o===-1?'gestern':''}${v&&v.ft?(o>=-1&&o<=1?' · ':'')+'Feiertag':''}</small>`;
+    const cl=`nxr${o<0?' past':''}${o===0?' today':''}`;
+    if(i.kind==='dienst'){const lks=[...new Set((v.fahrten||[]).filter(f=>f.linie).map(f=>f.linie+'/'+f.kurs))];
+      h+=`<button type="button" class="${cl}" data-k="${k}"><span class="dd">${dd}</span><span class="mid2"><span class="tm2">${esc(v.anfang)} <span>${esc(v.startort||'')}</span> → ${esc(v.ende)} <span>${esc(v.endort||'')}</span></span><span class="lks">${lks.map(x=>`<b>${esc(x)}</b>`).join('')}</span></span></button>`}
+    else h+=`<button type="button" class="${cl} off" data-k="${k}"><span class="dd">${dd}</span><span class="tm2">${i.kind==='leer'?'–':esc(i.kind==='geplant'?'geplant: '+i.label:(i.label||KIND[i.kind]))}</span></button>`}
+  el.innerHTML=h;
+  $$('#nxList [data-k]').forEach(b=>b.onclick=()=>openDay(b.dataset.k));
 }
 
 /* ---------- Wetter (Open-Meteo, Düsseldorf) ---------- */
@@ -1264,7 +1295,6 @@ $('#days').onclick=e=>{const b=e.target.closest('[data-k]');if(b)openDay(b.datas
 $('#prev').onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderCal()};
 $('#next').onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderCal()};
 $('#today').onclick=()=>{view={y:now.getFullYear(),m:now.getMonth()};renderCal()};
-$('#bSum').onclick=()=>{stMode='m';stOpen=false;stIdx=-1;show('vStat');const j=stPeriods.findIndex(p=>p.y===view.y&&p.m===view.m);if(j>=0&&j!==stIdx){stIdx=j;renderStat()}};
 $('#bLoad').onclick=()=>{lnote('');renderLoad();show('vLoad')};
 $('#bSet').onclick=openSet;
 $('#lBack').onclick=back;$('#eBack').onclick=back;
